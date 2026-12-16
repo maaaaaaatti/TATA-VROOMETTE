@@ -31,9 +31,11 @@ La place d'un livre est calculée : par rayon, puis format, puis auteur. Ajouter
 | --- | --- |
 | `commun.js`, `commun.css` | Connexion, données en direct, style partagé |
 | `van.js`, `van.css` | Le van en 3D, les rayons, les 10 vans |
+| `ventes.html`, `ventes.js` | Historique des ventes, totaux, export (équipe seulement) |
+| `tableur.js` | Export Excel |
 | `rangement.js` | Plan d'un van, capacité et place de chaque livre (utilisé par les deux pages) |
 | `livres.js`, `livres.css` | Recherche BnF, fiches, stock, scanner, export |
-| `base/01-creation.sql`, `base/02-stock-et-vans.sql` | La base, à lancer dans cet ordre sur un projet Supabase neuf |
+| `base/01-creation.sql`, `base/02-stock-et-vans.sql`, `base/03-ventes.sql` | La base, à lancer dans cet ordre sur un projet Supabase neuf |
 | `.github/workflows/sauvegarde.yml` | Copie de la base deux fois par jour dans la branche `sauvegardes` |
 | `lib/`, `polices/` | Bibliothèques et polices hébergées ici, sans service tiers ([licences](lib/LICENCES.txt)) |
 
@@ -42,6 +44,6 @@ L'adresse et la clé Supabase dans `commun.js` sont publiques par conception : l
 ## Retrouver une version
 
 - **Un van** : onglet Van, puis « Versions précédentes ».
-- **Toute la base** : branche `sauvegardes`, un enregistrement par jour. Les prix d'achat n'y sont pas, car ce dépôt est public.
+- **Toute la base** : branche `sauvegardes`, un enregistrement par jour. Les prix d'achat et les ventes n'y sont pas, car ce dépôt est public : exporter régulièrement la page Ventes.
 
 Données des livres : catalogue général de la BnF (Licence Ouverte), complété par Open Library.

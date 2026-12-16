@@ -14,6 +14,9 @@ const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 /* Encre la plus lisible sur une couleur (contraste WCAG), et nuance qui garde ce contraste */
 const rvb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),lum=c=>rvb(c).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
 const encre=c=>1.05/(lum(c)+.05)>(lum(c)+.05)/(lum('#10242c')+.05)?'#fff':'#10242c',nuance=(c,k)=>{const v=encre(c)=='#fff'?0:255;return'#'+rvb(c).map(x=>Math.round(x+(v-x)*k).toString(16).padStart(2,'0')).join('')};
+const cents=s=>{s=String(s).replace(/[\s€]/g,'').replace(',','.');if(!s)return null;const n=Math.round(parseFloat(s)*100);return/^\d*\.?\d*$/.test(s)&&Number.isFinite(n)?n:NaN};
+/* Prix TTC en centimes ; hors taxe à 5,5 % ; prix d'achat selon la remise retenue */
+const ht=c=>c/1.055,remise=(v,t)=>Math.round(v*(100-t)/100),taux=()=>{try{return+localStorage.getItem('tv-remise')||35}catch(e){return 35}};
 const pl=(n,mot)=>`${n0(n)} ${n>=2||n<=-2?mot.replace(/\S+/g,m=>/[sx]$/.test(m)?m:m+'s'):mot}`;
 const motif=e=>{const m=String(e?.message||e||'');return /fetch|network|load failed|abort/i.test(m)?'La base ne répond pas. Vérifie la connexion et réessaie.':e?.code=='42501'||/row-level|Réservé|JWT/i.test(m)?"Connecte-toi avec le compte d'équipe pour modifier.":/stock_quantite/.test(m)?"Il n'y a pas assez d'exemplaires.":m||'Erreur inconnue.'};
 
@@ -50,7 +53,7 @@ function connexion(fn){apres=fn||null;let d=$('#dconnexion');
  d.showModal()}
 const exiger=fn=>equipe?fn():connexion(fn);
 function tete(page){const h=$('.tete'),a=(p,u,t)=>`<a href="${u}"${p==page?' aria-current="page"':''}>${t}</a>`;
- h.innerHTML=`<a class="saut" href="#contenu">Aller au contenu</a><a class="marque" href="./">MAMA VROOMETTE</a><nav aria-label="Pages">${a('van','./','Van<span class="long">&nbsp;en 3D</span>')}${a('livres','livres.html','Livres<span class="long">&nbsp;et stock</span>')}</nav><div class="compte"></div>`;
+ h.innerHTML=`<a class="saut" href="#contenu">Aller au contenu</a><a class="marque" href="./">MAMA VROOMETTE</a><nav aria-label="Pages">${a('van','./','Van<span class="long">&nbsp;en 3D</span>')}${a('livres','livres.html','Livres<span class="long">&nbsp;et stock</span>')}${a('ventes','ventes.html','Ventes')}</nav><div class="compte"></div>`;
  compte();h.addEventListener('click',e=>{if(e.target.id=='entrer')connexion();if(e.target.id=='sortir')sb.auth.signOut({scope:'local'})})}
 
 /* ---------- Livres et stock, gardés à jour en direct ---------- */
@@ -59,7 +62,13 @@ const STD={poche:{h:180,w:110,e:20,g:200},gf:{h:240,w:155,e:25,g:450},bd:{h:300,
 /* Dimensions d'un livre en cm et kg ; à défaut, celles de son format */
 const mesures=l=>{const s=STD[l.format]||STD.poche;return{h:(l.hauteur_mm||s.h)/10,w:(l.largeur_mm||s.w)/10,e:(l.epaisseur_mm||s.e)/10,kg:(l.poids_g||s.g)/1000}};
 const preparer=l=>{const a=(l.auteurs||'').split(',')[0].trim().split(/\s+/);l.cle=norm(a[a.length-1])+' '+norm(l.titre);l.txt=norm([l.titre,l.auteurs,l.editeur,l.collection,l.genre,(l.styles||[]).join(' '),l.isbn].join(' '));return l};
-async function tout(table,cle='id'){const R=[];for(;;){const{data,error}=await sb.from(table).select('*').order(cle).range(R.length,R.length+999);if(error)throw error;R.push(...data);if(data.length<1000)return R}}
+/* Couverture : image choisie, puis BnF, puis Open Library ; sinon le titre sur fond neutre */
+const bonne={},sources=l=>[l.couverture,l.ark?`https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${encodeURI(l.ark)}&couverture=1`:'',l.isbn?`https://covers.openlibrary.org/b/isbn/${l.isbn}-M.jpg?default=false`:''].filter(Boolean);
+function couv(l,lm,hm,k){const m=mesures(l),e=k||Math.min(lm/m.w,hm/m.h),S=sources(l),i=bonne[S[0]]??0;return`<span class="couv" style="width:${Math.round(m.w*e)}px;height:${Math.round(m.h*e)}px"><span aria-hidden="true">${esc(l.titre)}</span>${i<S.length?`<img alt="" loading="lazy" decoding="async" data-i="${i}" data-s="${esc(JSON.stringify(S))}" src="${esc(S[i])}">`:''}</span>`}
+function suivante(g){const S=JSON.parse(g.dataset.s),i=+g.dataset.i+1;bonne[S[0]]=i;if(i<S.length){g.dataset.i=i;g.src=S[i]}else g.remove()}
+document.addEventListener('error',e=>{if(e.target.dataset?.s)suivante(e.target)},true);
+document.addEventListener('load',e=>{const g=e.target;if(g.dataset?.s)g.naturalWidth>20?g.classList.add('vu'):suivante(g)},true);
+async function tout(table,cle='id',egal={}){const R=[];for(;;){const{data,error}=await sb.from(table).select('*').match(egal).order(cle).range(R.length,R.length+999);if(error)throw error;R.push(...data);if(data.length<1000)return R}}
 async function chargerPrive(){try{const P=await tout('stock_prive','stock_id');prive.clear();for(const p of P)prive.set(p.stock_id,p.prix_achat);signaler()}catch(e){}}
 async function charger(){
  try{const[L,S,E]=await Promise.all([tout('livres'),tout('stock'),tout('editeurs','nom')]);
@@ -76,5 +85,5 @@ for(const t of['livres','stock','editeurs'])canal.on('postgres_changes',{event:'
 canal.subscribe(s=>{if(s=='SUBSCRIBED'){if(deja){charger();emettre('vans',0)}deja=true}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-etat.quand>120000){etat.quand=Date.now();charger();emettre('vans',0)}});
 
-return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,STD,mesures,charger,chargerPrive,recu,get equipe(){return equipe}};
+return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
 })();
