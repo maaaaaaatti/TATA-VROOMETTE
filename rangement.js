@@ -15,9 +15,9 @@ const start=()=>({v:{L:330,W:185,T:185,H:183,dx:215,dw:100,dh:155,ax:105,al:85,a
  items:[{id:1,t:'biblio',zo:'van',n:'Bibliothèque gauche',x:165,z:-80,y:0,w:330,d:25,h:153,r:0,c:'#dcb988',kg:0,m:'poche',b:4,e:1.8,dbl:1,bar:1,lv:[],cs:[]}]});
 const hexa=c=>/^#[0-9a-f]{6}$/i.test(c),textes=a=>(Array.isArray(a)?a:[]).map(x=>String(x).slice(0,160)).slice(0,300),uniques=(L,f)=>{const ids=new Set;return L.map((o,i)=>{const q=f(o,i);while(ids.has(q.id))q.id++;ids.add(q.id);return q})};
 const clean=s=>{const z=start(),N=(a,b)=>Number.isFinite(+a)&&a!==null?+a:b;for(const k in z.v)z.v[k]=N(s?.v?.[k],z.v[k]);for(const k in z.f)for(const j of['h','w','e','kg'])z.f[k][j]=N(s?.f?.[k]?.[j],z.f[k][j]);
- if(Array.isArray(s?.sec))z.sec=uniques(s.sec.filter(q=>q).slice(0,80),(q,i)=>({id:Math.max(1,N(q.id,i+1)|0),n:String(q.n||'Rayon').slice(0,40),c:hexa(q.c)?q.c:PAL[i%PAL.length],g:textes(q.g),st:textes(q.st),ed:textes(q.ed),f:textes(q.f).filter(k=>k in FORM),et:textes(q.et).filter(k=>k in ETA)}));
+ if(Array.isArray(s?.sec))z.sec=uniques(s.sec.filter(q=>q).slice(0,80),(q,i)=>({id:Math.max(1,N(q.id,i+1)|0),n:String(q.n||'Rayon').slice(0,40),c:hexa(q.c)?q.c:PAL[i%PAL.length],g:textes(q.g),st:textes(q.st),ed:textes(q.ed),f:textes(q.f).filter(k=>k in FORM),et:textes(q.et).filter(k=>k in ETA),li:(Array.isArray(q.li)?q.li:[]).filter(i=>/^[\w-]{36}$/.test(i)).slice(0,5000)}));
  if(Array.isArray(s?.items))z.items=uniques(s.items.filter(o=>o&&Object.hasOwn(T,o.t)).slice(0,400),(o,i)=>{const t=T[o.t],q={id:Math.max(1,N(o.id,i+1)|0),t:o.t,zo:Object.hasOwn(ZONES,o.zo)&&(o.t=='biblio'||o.zo=='ext')?o.zo:'van',n:String(o.n||t.n).slice(0,60),c:hexa(o.c)?o.c:t.c,x:N(o.x,60),z:N(o.z,0),y:N(o.y,0),w:N(o.w,t.s[0]),d:N(o.d,t.s[1]),h:N(o.h,t.s[2]),r:(N(o.r,0)%4+4)%4|0,kg:N(o.kg,t.kg||0)};
-  if(o.t=='biblio')Object.assign(q,{m:MODES[o.m]||o.m=='perso'?o.m:'poche',b:entre(N(o.b,3)|0,1,20),e:N(o.e,1.8),dbl:+!!N(o.dbl,1),bar:+!!N(o.bar,1),lv:(Array.isArray(o.lv)?o.lv:[]).filter(k=>Object.hasOwn(z.f,k)).slice(0,20),cs:(Array.isArray(o.cs)?o.cs:[]).slice(0,20).map(l=>(Array.isArray(l)?l:[]).slice(0,20).map(n=>N(n,0)|0))});return q});return z};
+  if(o.t=='biblio')Object.assign(q,{m:MODES[o.m]||o.m=='perso'?o.m:'poche',b:entre(N(o.b,3)|0,1,20),e:N(o.e,1.8),dbl:+!!N(o.dbl,1),bar:+!!N(o.bar,1),lv:(Array.isArray(o.lv)?o.lv:[]).filter(k=>Object.hasOwn(z.f,k)).slice(0,20),cs:(Array.isArray(o.cs)?o.cs:[]).slice(0,20).map(l=>(Array.isArray(l)?l:[]).slice(0,20).map(n=>N(n,0)|0))});if(o.t=='present')q.av=(Array.isArray(o.av)?o.av:[]).slice(0,80).map(x=>/^[\w-]{36}$/.test(x)?x:null);return q});return z};
 const it=id=>E.S.items.find(o=>o.id===id),F=k=>E.S.f[k],rayon=id=>E.S.sec.find(s=>s.id===id);
 
 /* ---------- Géométrie ---------- */
@@ -51,7 +51,12 @@ function calc(o,noArch){
 const RANG={bd:0,gf:1,poche:2},CRIT={g:'Genre',st:'Style',ed:"Maison d'édition",f:'Format',et:'État'};
 const va=(s,b)=>(!s.g.length||s.g.includes(b.l.genre||CLASSER))&&(!s.ed.length||s.ed.includes(b.l.editeur))&&(!s.f.length||s.f.includes(b.l.format))&&(!s.et.length||s.et.includes(b.et))&&(!s.st.length||(b.l.styles||[]).some(x=>s.st.includes(x)));
 /* Exemplaires en stock dans le van ou dehors, triés par format puis par auteur */
-function lots(ext){const R=[];for(const s of TV.stock.values()){if(!(s.quantite>0)||(s.lieu!='van')!=ext)continue;const l=TV.livres.get(s.livre_id);if(!l)continue;const b={l,et:s.etat=='neuf'?'neuf':'occ',q:s.quantite,r:s.quantite,...TV.mesures(l)};b.s=E.S.sec.find(x=>va(x,b))?.id||0;R.push(b)}return R.sort((a,b)=>RANG[a.l.format]-RANG[b.l.format]||a.l.cle.localeCompare(b.l.cle))}
+/* Rayon d'un livre : celui choisi à la main, sinon le premier dont les critères conviennent */
+const rayonPour=b=>E.S.sec.find(s=>s.li?.includes(b.l.id))||E.S.sec.find(s=>va(s,b));
+/* Présentoir de face : étages et places par étage (même dessin que la 3D) */
+const etals=o=>({k:Math.max(1,Math.floor(o.h/34)),m:Math.max(1,Math.floor(o.w/19))});
+function exposes(ext){const M=new Map;for(const o of E.S.items)if(o.t=='present'&&(o.zo=='ext')==ext){const{k,m}=etals(o);for(const id of(o.av||[]).slice(0,k*m))if(id)M.set(id,(M.get(id)||0)+1)}return M}
+function lots(ext){const X=exposes(ext),R=[];for(const s of TV.stock.values()){if(!(s.quantite>0)||(s.lieu!='van')!=ext)continue;const l=TV.livres.get(s.livre_id);if(!l||l.type=='produit')continue;const pris=Math.min(X.get(l.id)||0,s.quantite),q=s.quantite-pris;if(pris)X.set(l.id,X.get(l.id)-pris);if(!q)continue;const b={l,et:s.etat=='neuf'?'neuf':'occ',q,r:q,...TV.mesures(l)};b.s=rayonPour(b)?.id||0;R.push(b)}return R.sort((a,b)=>RANG[a.l.format]-RANG[b.l.format]||a.l.cle.localeCompare(b.l.cle))}
 const libs=ext=>E.S.items.filter(o=>o.t=='biblio'&&(o.zo=='ext')==ext);
 /* Pose dans une case les livres qui y tiennent vraiment ; renvoie le nombre posé */
 function verser(c,q,ok){const prof=(c.o.d-.5)/c.rows+.2;let n=0;for(const g of c.sg)for(const b of q){if(!b.r||!ok(b)||b.h>c.h-.3||b.w>prof)continue;const m=Math.min(b.r,Math.floor((g.x1-g.x)/b.e+1e-6));if(m<1)break;c.mis.push({b,n:m,x:g.x,z:g.z});g.x+=m*b.e;b.r-=m;n+=m}return n}
@@ -69,6 +74,8 @@ function ranger(){RG={libre:vierge(),par:{},sec:{},van:{q:0,ok:0,sans:0,kg:0,cm:
   for(const k of C){k.encore=possible(k,rayon(k.s)).n;(k.s?RG.sec[k.s].cap:RG.libre).encore+=k.encore}
   for(const k of C)for(const m of k.mis){const P=RG.par[k.o.id];P.N+=m.n;P.kg+=m.n*m.b.kg;z.ok+=m.n;z.kg+=m.n*m.b.kg;z.cm+=m.n*m.b.e}}
  return RG}
+/* Livres mis en avant et réellement en stock dans cette zone */
+function vitrine(ext){let n=0;for(const[id,q]of exposes(ext)){let d=0;for(const s of TV.stock.values())if(s.livre_id==id&&(s.lieu!='van')==ext)d+=s.quantite;n+=Math.min(q,d)}return n}
 /* Où est un livre : bibliothèque, ligne (depuis le bas), colonne et place (depuis la gauche), rangée */
 function places(){const M=new Map;for(const o of E.S.items)for(const k of RG.par[o.id]?.cases||[]){const n={},Z=[...new Set(k.sg.map(g=>g.z))].sort((a,b)=>b-a);
   for(const m of[...k.mis].sort((a,b)=>b.z-a.z||a.x-b.x)){const de=(n[m.z]||0)+1;n[m.z]=de+m.n-1;const id=m.b.l.id;if(!M.has(id))M.set(id,[]);M.get(id).push({o,k,m,n:m.n,et:m.b.et,ligne:k.i+1,lignes:o.lv.length,col:k.b+1,cols:o.b,rangee:k.rows>1?(m.z==Z[0]?'devant':'derrière'):'',de,a:n[m.z],rayon:rayon(k.s)?.n||''})}}return M}
@@ -86,5 +93,5 @@ function toutRanger(){const essai=serre=>{for(const o of E.S.items)if(o.cs)o.cs=
 function adapter(){for(const ext of[false,true]){const L=lots(ext),R={bd:0,gf:0,poche:0};for(const b of L)R[b.l.format]+=b.q*b.e*1.1;if(!L.length)continue;
  for(const o of libs(ext)){const cap=k=>rangs(o,F(k))*(o.w-(o.b+1)*o.e),l=[];for(;;){const k=['bd','gf','poche'].filter(k=>R[k]>0&&cap(k)>0&&need(o,[...l,k])<=o.h+.01).sort((a,b)=>R[b]-R[a])[0];if(!k)break;l.push(k);R[k]-=cap(k)}
   if(!l.length)continue;while(l.length<20&&need(o,[...l,'poche'])<=o.h+.01)l.push('poche');o.lv=l.sort((a,b)=>RANG[a]-RANG[b]);o.m='perso';fit(o)}}}
-return{SOL,ZONES,cote,basey,zone,entre,MODES,PAL,FORM,ETA,CLASSER,textes,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,rangs,calc,RANG,CRIT,va,lots,libs,ranger,places,absents,court,detail,attribuer,toutRanger,adapter};
+return{SOL,ZONES,cote,basey,zone,entre,MODES,PAL,FORM,ETA,CLASSER,textes,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,rangs,calc,RANG,CRIT,va,rayonPour,lots,etals,exposes,vitrine,libs,ranger,places,absents,court,detail,attribuer,toutRanger,adapter};
 };

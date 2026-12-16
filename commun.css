@@ -1,4 +1,4 @@
-/* TATA VROOMETTE : couleurs, textes et commandes communs aux deux pages */
+/* TATA VROOMETTE : couleurs, textes et commandes communs à toutes les pages */
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(polices/barlow-400.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(polices/barlow-500.woff2) format("woff2")}
 @font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(polices/barlow-600.woff2) format("woff2")}
@@ -27,7 +27,8 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0}
 /* En-tête */
 .tete{display:flex;align-items:center;gap:6px 18px;padding:7px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
 .marque{font-size:26px;text-decoration:none;white-space:nowrap}.tete nav{display:flex;gap:4px}
-.tete nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600;text-decoration:none;white-space:nowrap}
+.ico{flex:none;width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}button>.ico,.bouton>.ico{margin-right:8px;vertical-align:-.3em}
+.tete nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600;text-decoration:none;white-space:nowrap}
 .tete nav a:hover{background:var(--soft)}.tete nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .tete .compte{margin-left:auto;display:flex;align-items:center;gap:12px;white-space:nowrap}
 .saut{position:absolute;left:-999px;z-index:20;background:var(--ink);color:var(--bg);padding:12px 18px}.saut:focus{left:8px;top:8px}
@@ -38,5 +39,8 @@ dialog::backdrop{background:rgba(4,20,28,.6)}dialog h2{font-size:30px;margin:0 0
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 #toast{position:fixed;z-index:30;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:17px}
 #toast button{flex:none;background:none;border-color:currentColor;font-weight:600}
-@media(max-width:640px){.tete{padding:6px 10px;gap:4px 6px}.marque{font-size:21px}.tete nav a{padding:0 9px}.tete .compte span{display:none}.tete .compte button{padding:6px 9px}#sortir{font-size:0}#sortir::after{content:"Quitter";font-size:16px}.long{display:none}.tete{flex-wrap:wrap}.tete nav{order:3;flex:1 0 100%}.tete nav a{flex:1;justify-content:center}}
+@media(max-width:860px){.tete nav a{padding:0 10px}.tete nav a .ico{display:none}}
+/* Téléphone : les quatre pages en bas, sous le pouce */
+@media(max-width:640px){.tete{padding:6px 14px}.marque{font-size:24px}#sortir{font-size:0}#sortir::after{content:"Quitter";font-size:16px}
+.tete nav{position:fixed;inset:auto 0 0;z-index:9;gap:0;background:var(--bg);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}.tete nav a{flex:1;flex-direction:column;justify-content:center;gap:1px;padding:4px 0;min-height:54px;font-size:14px}.tete nav a .ico{display:block;width:24px;height:24px}body{padding-bottom:64px}#toast{bottom:78px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

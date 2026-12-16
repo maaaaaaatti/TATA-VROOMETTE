@@ -1,17 +1,28 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAMA VROOMETTE, le van en 3D</title>
-<meta name="description" content="Aménager le van-librairie en 3D : bibliothèques, portes arrière, extérieur, et rayons remplis avec les vrais livres du stock.">
-<link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="commun.css?v=4"><link rel="stylesheet" href="van.css?v=4">
+<title>Stock, MAMA VROOMETTE</title>
+<meta name="description" content="Le stock du van-librairie : livres, journaux, goodies et merch.">
+<script>/* Anciens liens vers le van en 3D */const h=location.hash;if(/^#(van|phase|ajouter)=/.test(h)||/^#van=/.test(h))location.replace('van.html'+h)</script>
+<link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="preconnect" href="https://catalogue.bnf.fr" crossorigin><link rel="preconnect" href="https://kycqyxdfskqdpygmobbk.supabase.co" crossorigin>
+<link rel="stylesheet" href="commun.css?v=5"><link rel="stylesheet" href="livres.css?v=5">
 </head><body>
 <header class="tete"></header>
-<main id="stage"><div id="lab" aria-hidden="true"></div>
-<div id="top"><div><h1><button type="button" id="choix" data-a="vans" aria-haspopup="dialog">Van 1</button></h1><p id="st" role="status">Chargement…</p></div><div class="ud"><button type="button" id="undo" title="Ctrl+Z">Annuler</button><button type="button" id="redo" title="Ctrl+Y">Rétablir</button></div></div>
-<div id="msg" role="status">Chargement de la 3D…</div><div id="bar" role="toolbar" aria-label="Vues et affichage"></div></main>
-<aside id="contenu" tabindex="-1"><div id="phase" role="group" aria-label="Phase du van"></div><div id="hero"><span class="big">…</span> <span>livres</span></div><div id="tabs" role="tablist"></div><div id="pan"></div></aside>
-<dialog id="dvans" aria-labelledby="dv-t"></dialog>
-<dialog id="dconflit" aria-labelledby="dc-t"></dialog>
-<script src="lib/supabase.js"></script><script src="commun.js?v=4"></script>
-<script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="rangement.js?v=4"></script><script src="van.js?v=4"></script>
+<main id="contenu">
+<section class="ciel"><div class="cadre">
+ <form id="rech" role="search"><h1><label for="q">Chercher un livre</label></h1>
+  <div class="barre"><input id="q" type="search" placeholder="Titre, auteur ou ISBN" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" id="scan"></button><button type="button" id="plus" class="pri" data-a="ajouter"></button></div>
+ </form>
+ <p id="etat" role="status"></p>
+</div><div id="planche" aria-hidden="true"></div></section>
+<div class="cadre corps">
+ <div id="sources" role="group" aria-label="Où chercher" hidden></div>
+ <section id="stock" aria-label="Stock"></section>
+ <section id="res" aria-label="Catalogue de la BnF" hidden></section>
+</div></main>
+<dialog id="fiche" aria-labelledby="fi-t"></dialog>
+<dialog id="menu" aria-labelledby="me-t"></dialog>
+<dialog id="camera" aria-labelledby="ca-t"><h2 id="ca-t">Scanner un livre</h2><p id="ca-e" role="status"></p><div class="vue"><video playsinline muted></video><i></i></div><div class="actions"><button type="button" id="lampe" hidden>Lampe</button><button type="button" id="ca-x">Fermer</button></div></dialog>
+<div id="lot" role="region" aria-label="Livres sélectionnés" hidden></div>
+<datalist id="l-genre"></datalist><datalist id="l-editeur"></datalist><datalist id="l-distrib"></datalist><datalist id="l-style"></datalist>
+<script src="lib/supabase.js"></script><script src="commun.js?v=5"></script><script src="tableur.js?v=5"></script><script src="rangement.js?v=5"></script><script src="plans.js?v=5"></script><script src="livres.js?v=5"></script>
 </body></html>

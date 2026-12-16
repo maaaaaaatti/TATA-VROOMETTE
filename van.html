@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAMA VROOMETTE, le van en 3D</title>
+<meta name="description" content="Aménager le van-librairie en 3D : bibliothèques, portes arrière, extérieur, et rayons remplis avec les vrais livres du stock.">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="commun.css?v=5"><link rel="stylesheet" href="van.css?v=5">
+</head><body>
+<header class="tete"></header>
+<main id="stage"><div id="lab" aria-hidden="true"></div>
+<div id="top"><div><h1><button type="button" id="choix" data-a="vans" aria-haspopup="dialog">Van 1</button></h1><p id="st" role="status">Chargement…</p></div><div class="ud"><button type="button" id="undo" title="Ctrl+Z">Annuler</button><button type="button" id="redo" title="Ctrl+Y">Rétablir</button></div></div>
+<div id="msg" role="status">Chargement de la 3D…</div><div id="bar" role="toolbar" aria-label="Vues et affichage"></div></main>
+<aside id="contenu" tabindex="-1"><div id="phase" role="group" aria-label="Phase du van"></div><div id="hero"><span class="big">…</span> <span>livres</span></div><div id="tabs" role="tablist"></div><div id="pan"></div></aside>
+<dialog id="dvans" aria-labelledby="dv-t"></dialog>
+<dialog id="dconflit" aria-labelledby="dc-t"></dialog>
+<script src="lib/supabase.js"></script><script src="commun.js?v=5"></script>
+<script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="rangement.js?v=5"></script><script src="van.js?v=5"></script>
+</body></html>
