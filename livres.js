@@ -15,7 +15,7 @@ const isbn10=s=>{if(!s.startsWith('978'))return'';const b=s.slice(3,12);let t=0;
 
 /* ---------- Catalogue de la BnF ---------- */
 const CODES=[[/^805/,'BD'],[/^803/,'Roman'],[/^801/,'Poésie'],[/^802/,'Théâtre'],[/^804/,'Essais et récits'],[/^800/,'Critique littéraire'],[/^809/,'Jeunesse'],[/^8/,'Littérature'],[/^07/,'Presse et médias'],[/^00[4-6]/,'Informatique'],[/^0/,'Généralités'],[/^13/,'Ésotérisme'],[/^15/,'Psychologie'],[/^1/,'Philosophie'],[/^2/,'Religions'],[/^3[25]/,'Politique'],[/^33/,'Économie'],[/^34/,'Droit'],[/^37/,'Éducation'],[/^3/,'Sciences sociales'],[/^4/,'Langues'],[/^5/,'Sciences'],[/^61/,'Santé'],[/^63/,'Nature et jardin'],[/^64/,'Cuisine et vie pratique'],[/^6/,'Techniques'],[/^7[12]/,'Architecture'],[/^77/,'Photographie'],[/^78/,'Musique'],[/^79[0-2]/,'Cinéma et spectacles'],[/^79/,'Sports et jeux'],[/^7/,'Arts'],[/^91/,'Voyages et géographie'],[/^92/,'Biographies'],[/^9/,'Histoire']];
-const GENRES=[...new Set(['Science-fiction et fantasy','Policier','Manga',...CODES.map(c=>c[1])])].sort((a,b)=>a.localeCompare(b,'fr'));
+const{GENRES}=TV;
 const DISTRIBUTEURS=['Sodis','Hachette Distribution','Interforum','MDS','Union Distribution','Harmonia Mundi Livre','Belles Lettres Diffusion Distribution','Dilisco','Daudin','Makassar','Serendip','Hobo Diffusion','Pollen','Geodif','CED-CEDIF'];
 function genreDe(code,coll,sous,ed){const c=norm(coll+' '+sous);let g=(CODES.find(x=>x[0].test(code))||[0,''])[1];
  if(g=='BD'&&(/\b(mangas?|shon?en|shojo|seinen|josei|webtoon)\b/.test(norm(coll))||/^(kana|pika|ki oon|kurokawa|akata|soleil manga|delcourt tonkam|tonkam|doki doki|mangetsu|crunchyroll|kaze)\b/.test(norm(ed))))return'Manga';

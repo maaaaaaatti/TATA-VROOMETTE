@@ -20,6 +20,8 @@ const ht=c=>c/1.055,remise=(v,t)=>Math.round(v*(100-t)/100),taux=()=>{try{return
 const pl=(n,mot)=>`${n0(n)} ${n>=2||n<=-2?mot.replace(/\S+/g,m=>/[sx]$/.test(m)?m:m+'s'):mot}`;
 const motif=e=>{const m=String(e?.message||e||'');return /fetch|network|load failed|abort/i.test(m)?'La base ne répond pas. Vérifie la connexion et réessaie.':e?.code=='42501'||/row-level|Réservé|JWT/i.test(m)?"Connecte-toi avec le compte d'équipe pour modifier.":/stock_quantite/.test(m)?"Il n'y a pas assez d'exemplaires.":m||'Erreur inconnue.'};
 
+const GENRES=['Architecture','Arts','BD','Biographies','Cinéma et spectacles','Critique littéraire','Cuisine et vie pratique','Droit','Économie','Éducation','Ésotérisme','Essais et récits','Généralités','Histoire','Informatique','Jeunesse','Langues','Littérature','Manga','Musique','Nature et jardin','Philosophie','Photographie','Poésie','Policier','Politique','Presse et médias','Psychologie','Religions','Roman','Santé','Science-fiction et fantasy','Sciences','Sciences sociales','Sports et jeux','Techniques','Théâtre','Voyages et géographie'];
+
 /* ---------- Messages ---------- */
 let mt;
 function dire(texte,bouton,fn){
@@ -85,5 +87,5 @@ for(const t of['livres','stock','editeurs'])canal.on('postgres_changes',{event:'
 canal.subscribe(s=>{if(s=='SUBSCRIBED'){if(deja){charger();emettre('vans',0)}deja=true}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-etat.quand>120000){etat.quand=Date.now();charger();emettre('vans',0)}});
 
-return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
+return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,GENRES,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
 })();
