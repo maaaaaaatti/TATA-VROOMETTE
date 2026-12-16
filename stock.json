@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "id": "08e110d2-30ee-49ec-af5d-bcc931c142b2",
+    "livre_id": "8c816cad-24a7-4276-8d82-52d913da1624",
+    "lieu": "van",
+    "etat": "neuf",
+    "quantite": 1,
+    "prix_vente": 900,
+    "modifie_le": "2026-12-16T17:11:52.353937+00:00"
+  },
+  {
+    "id": "3a1bc8a1-2d85-4729-b5e2-88abdbb1c942",
+    "livre_id": "dd009c69-a153-40ee-a084-d9fc22405f33",
+    "lieu": "van",
+    "etat": "neuf",
+    "quantite": 1,
+    "prix_vente": 920,
+    "modifie_le": "2026-12-16T17:21:14.923536+00:00"
+  },
+  {
+    "id": "578ec230-9e64-44dd-b5a2-4631e03c8697",
+    "livre_id": "5135afe2-3246-4a0a-9a02-83c323ef7965",
+    "lieu": "van",
+    "etat": "neuf",
+    "quantite": 0,
+    "prix_vente": null,
+    "modifie_le": "2026-12-16T17:47:54.47014+00:00"
+  },
+  {
+    "id": "65baa8eb-a00f-42af-b268-f6fdbac2a7e6",
+    "livre_id": "9c864dbb-f2b9-4c4b-babd-3e26c7216de2",
+    "lieu": "van",
+    "etat": "neuf",
+    "quantite": 1,
+    "prix_vente": 860,
+    "modifie_le": "2026-12-16T17:13:29.934586+00:00"
+  },
+  {
+    "id": "71dfae56-f2cc-4e55-a436-2daf1b0ecd25",
+    "livre_id": "5135afe2-3246-4a0a-9a02-83c323ef7965",
+    "lieu": "exterieur",
+    "etat": "neuf",
+    "quantite": 0,
+    "prix_vente": null,
+    "modifie_le": "2026-12-16T17:48:35.695608+00:00"
+  },
+  {
+    "id": "8a92bcee-7b4c-4aff-b557-cc19f9ff7d8f",
+    "livre_id": "dc0b463e-5b3c-4bd2-924a-9847d02f521b",
+    "lieu": "van",
+    "etat": "neuf",
+    "quantite": 0,
+    "prix_vente": 2800,
+    "modifie_le": "2026-12-16T21:51:09.553384+00:00"
+  },
+  {
+    "id": "976a5dfb-4c5a-4893-a6b3-c8ed32639b7c",
+    "livre_id": "3559845f-3491-47d9-a6ef-a1b1072e7cad",
+    "lieu": "exterieur",
+    "etat": "neuf",
+    "quantite": 1,
+    "prix_vente": 750,
+    "modifie_le": "2026-12-16T21:49:10.44094+00:00"
+  },
+  {
+    "id": "b78922c8-f01a-4dc0-9ad8-9fb856469d7b",
+    "livre_id": "5135afe2-3246-4a0a-9a02-83c323ef7965",
+    "lieu": "van",
+    "etat": "neuf",
+    "quantite": 1,
+    "prix_vente": 1500,
+    "modifie_le": "2026-12-16T17:50:05.712455+00:00"
+  }
+]
