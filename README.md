@@ -7,6 +7,8 @@ Le site du van-librairie : aménager le van en 3D, référencer les livres et su
 - **Van 3D** (`van.html`) : aménager les 10 vans partagés, dedans, dehors et sur les portes arrière.
 - **Ventes** (`ventes.html`) : historique et totaux par jour, semaine, mois ou année (équipe seulement).
 
+Il n'y a qu'un stock. Chaque livre a un emplacement, dans le van ou dehors, qui se change d'un bouton sur sa fiche.
+
 Tout le monde peut consulter. Seul le compte d'équipe peut modifier.
 
 ## Créer le compte d'équipe

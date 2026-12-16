@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const{sb,$,esc,n0,euro,pl,motif,dire,ht,cents,remise}=TV;TV.tete('ventes');
-const ETATS={neuf:'Neuf',tres_bon:'Occasion, très bon état',bon:'Occasion, bon état',correct:'Occasion, état correct'},LIEUX={van:'Dans le van',exterieur:"À l'extérieur"};
+const ETATS={neuf:'Neuf',tres_bon:'Occasion, très bon état',bon:'Occasion, bon état',correct:'Occasion, état correct'},LIEUX={van:'Dans le van',exterieur:'Dehors'};
 const PERIODES={jour:"Aujourd'hui",semaine:'Cette semaine',mois:'Ce mois-ci',annee:'Cette année',tout:'Depuis le début',dates:'Choisir les dates'};
 let V=null,livres=new Map,erreur='',per='mois',par=(()=>{try{return localStorage.getItem('tv-par')||'jour'}catch(e){return'jour'}})(),q='',du='',au='',vus=80;
 const p2=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,auj=()=>iso(new Date);
