@@ -1,0 +1,41 @@
+name: Sauvegarde quotidienne
+# Deux fois par jour : lit la base (ce qui l'empêche de se mettre en pause) et garde une copie
+# des vans, des livres et du stock dans la branche « sauvegardes ».
+# Les prix d'achat n'y sont pas : le dépôt est public et seule l'équipe peut les lire.
+on:
+  schedule:
+    - cron: "17 4,16 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sauvegarde
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    env:
+      BASE: https://kycqyxdfskqdpygmobbk.supabase.co/rest/v1
+      CLE: sb_publishable_PhgjRFdD2impbrhWUUREKA_43Dll_Xm
+      DEPOT: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - name: Ouvrir la branche des sauvegardes
+        run: git clone -q --depth 1 --branch sauvegardes "$DEPOT" copie || { git init -q -b sauvegardes copie && git -C copie remote add origin "$DEPOT"; }
+      - name: Lire la base
+        working-directory: copie
+        run: |
+          set -euo pipefail
+          for t in vans:id editeurs:nom lieux:id livres:id stock:id; do
+            table=${t%%:*}; tri=${t##*:}; debut=0; echo '[]' > "$table.json"
+            while :; do
+              curl -fsS --retry 5 --retry-delay 20 --retry-all-errors -H "apikey: $CLE" "$BASE/$table?select=*&order=$tri&limit=1000&offset=$debut" > page.json
+              jq -s '.[0]+.[1]' "$table.json" page.json > tmp.json && mv tmp.json "$table.json"
+              [ "$(jq length page.json)" -eq 1000 ] || break
+              debut=$((debut+1000))
+            done
+          done
+          rm page.json; date -u +%FT%TZ > derniere-sauvegarde.txt
+      - name: Garder la copie
+        working-directory: copie
+        run: |
+          git add -A
+          git -c user.name="Sauvegarde" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Sauvegarde du $(date -u +%F)"
+          git push -q origin sauvegardes

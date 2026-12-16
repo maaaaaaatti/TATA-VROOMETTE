@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Livres et stock, TATA VROOMETTE</title>
+<meta name="description" content="Référencer les livres du van-librairie par ISBN, titre ou auteur, et suivre le stock du van et de l'extérieur.">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="commun.css"><link rel="stylesheet" href="livres.css">
+</head><body>
+<header class="tete"></header>
+<main id="contenu">
+<section class="ciel"><div class="cadre">
+ <h1>Livres et stock</h1>
+ <form id="rech" role="search"><label for="q">ISBN, titre ou auteur</label>
+  <div class="barre"><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="pri">Chercher</button><button type="button" id="scan">Scanner un code-barres</button></div>
+ </form>
+ <p id="etat" role="status">Tape un ISBN ou scanne le code-barres : la fiche du livre se remplit toute seule.</p>
+ <div id="res"></div>
+</div><div id="planche" aria-hidden="true"></div></section>
+<div class="cadre corps">
+ <section id="filtres" aria-label="Filtrer par catégorie"></section>
+ <section id="stock" aria-label="Stock"></section>
+</div></main>
+<dialog id="fiche" aria-labelledby="fi-t"></dialog>
+<dialog id="camera" aria-labelledby="ca-t"><h2 id="ca-t">Scanner un code-barres</h2><p id="ca-e" role="status"></p><div class="vue"><video playsinline muted></video><i></i></div><div class="actions"><button type="button" id="lampe" hidden>Lampe</button><button type="button" id="ca-x">Fermer</button></div></dialog>
+<div id="lot" role="region" aria-label="Livres sélectionnés" hidden></div>
+<datalist id="l-genre"></datalist><datalist id="l-editeur"></datalist><datalist id="l-distrib"></datalist><datalist id="l-style"></datalist>
+<script src="lib/supabase.js"></script><script src="commun.js"></script><script src="livres.js"></script>
+</body></html>

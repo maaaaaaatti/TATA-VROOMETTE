@@ -1,0 +1,42 @@
+/* TATA VROOMETTE : couleurs, textes et commandes communs aux deux pages */
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(polices/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(polices/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(polices/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(polices/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+:root{color-scheme:light dark;--sky:light-dark(#86c7e1,#113442);--bg:light-dark(#fff,#0c1d25);--ink:light-dark(#10242c,#eaf4f7);--mut:light-dark(#465b64,#a9c0c9);--line:light-dark(#cddbe0,#2a4753);--edge:light-dark(#6c848e,#7d98a4);--soft:light-dark(#e6f3f8,#173440);--acc:light-dark(#c43519,#ff8066);--on:light-dark(#fff,#220a04);--ok:light-dark(#17633d,#86dcae)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3,.big,.marque{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+p{margin:6px 0}small,.mut{color:var(--mut);font-size:14px}a{color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,.bouton{cursor:pointer;min-height:44px;border:1px solid var(--edge);background:var(--bg);border-radius:8px;padding:6px 12px}
+.bouton{display:inline-flex;align-items:center;text-decoration:none}
+button:hover,.bouton:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri,.pri:hover{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+.lien{border:0;background:none;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.alerte{color:var(--acc);font-weight:600}.bien{color:var(--ok);font-weight:600}
+label{display:block;font-size:14px;color:var(--mut)}
+label input:not([type=checkbox],[type=radio]),label select,label textarea{display:block;width:100%;min-height:44px;margin-top:2px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 10px;font-size:16px}
+label input[type=color]{padding:4px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px;cursor:pointer}.ck input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--acc)}.ck small{margin-left:auto}
+fieldset{border:0;margin:0;padding:0}legend{padding:0}
+/* En-tête */
+.tete{display:flex;align-items:center;gap:6px 18px;padding:7px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+.marque{font-size:26px;text-decoration:none;white-space:nowrap}.tete nav{display:flex;gap:4px}
+.tete nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;font-weight:600;text-decoration:none;white-space:nowrap}
+.tete nav a:hover{background:var(--soft)}.tete nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.tete .compte{margin-left:auto;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.saut{position:absolute;left:-999px;z-index:20;background:var(--ink);color:var(--bg);padding:12px 18px}.saut:focus{left:8px;top:8px}
+/* Fenêtres et messages */
+dialog{border:0;border-radius:14px;padding:22px 24px 24px;width:calc(100vw - 24px);max-width:560px;max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:var(--bg)}
+dialog::backdrop{background:rgba(4,20,28,.6)}dialog h2{font-size:30px;margin:0 0 8px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#toast{position:fixed;z-index:30;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:17px}
+#toast button{flex:none;background:none;border-color:currentColor;font-weight:600}
+@media(max-width:640px){.tete{padding:6px 10px;gap:4px 6px}.marque{font-size:21px}.tete nav a{padding:0 9px}.tete .compte span{display:none}.tete .compte button{padding:6px 9px}#sortir{font-size:0}#sortir::after{content:"Quitter";font-size:16px}.long{display:none}}
+@media(max-width:380px){.marque{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
