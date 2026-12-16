@@ -50,7 +50,7 @@ function connexion(fn){apres=fn||null;let d=$('#dconnexion');
  d.showModal()}
 const exiger=fn=>equipe?fn():connexion(fn);
 function tete(page){const h=$('.tete'),a=(p,u,t)=>`<a href="${u}"${p==page?' aria-current="page"':''}>${t}</a>`;
- h.innerHTML=`<a class="saut" href="#contenu">Aller au contenu</a><a class="marque" href="./">TATA VROOMETTE</a><nav aria-label="Pages">${a('van','./','Van<span class="long">&nbsp;en 3D</span>')}${a('livres','livres.html','Livres<span class="long">&nbsp;et stock</span>')}</nav><div class="compte"></div>`;
+ h.innerHTML=`<a class="saut" href="#contenu">Aller au contenu</a><a class="marque" href="./">MAMA VROOMETTE</a><nav aria-label="Pages">${a('van','./','Van<span class="long">&nbsp;en 3D</span>')}${a('livres','livres.html','Livres<span class="long">&nbsp;et stock</span>')}</nav><div class="compte"></div>`;
  compte();h.addEventListener('click',e=>{if(e.target.id=='entrer')connexion();if(e.target.id=='sortir')sb.auth.signOut({scope:'local'})})}
 
 /* ---------- Livres et stock, gardés à jour en direct ---------- */
