@@ -40,6 +40,8 @@ h1{font-size:clamp(40px,5vw,60px)}h2{font-size:34px}h3{font-size:25px}
 .pas{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:6px}.pas input{text-align:center;font-weight:600}.pas button{font-size:26px;line-height:1;padding:0;margin-top:2px}
 .collant{position:sticky;bottom:0;background:var(--bg);padding:14px 0;margin:18px 0 0;border-top:1px solid var(--line)}.collant .pri{font-size:20px;min-height:56px;flex:1 1 220px}
 details summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:19px;text-decoration:underline;text-underline-offset:4px}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:8px 0}dt{color:var(--mut)}dd{margin:0;font-weight:500}
+.place{border-left:6px solid var(--acc);padding:2px 0 2px 16px;margin:14px 0;font-size:20px}.place dd{font-weight:600}.lig .ou{font-size:17px;color:var(--ink)}
+.ht{width:100%;border-collapse:collapse;margin:14px 0 6px;font-variant-numeric:tabular-nums}.ht caption{text-align:left;font-weight:600;padding-bottom:4px}.ht th,.ht td{padding:8px 0 8px 12px;border-top:1px solid var(--line);text-align:right;font-weight:500}.ht th:first-child{text-align:left;padding-left:0}.ht thead th{color:var(--mut);font-size:16px;border:0}.ht thead td{border:0}.ht tr:last-child>*{font-weight:700}#prevu{max-width:620px}
 /* Scanner */
 #camera{max-width:640px}.vue{position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}.vue video{width:100%;height:100%;object-fit:cover}.vue i{position:absolute;inset:36% 10%;border:3px solid #fff;border-radius:8px;box-shadow:0 0 0 999px #0006}
 /* Plusieurs livres à la fois */

@@ -18,12 +18,20 @@ Tout le monde peut consulter. Seul le compte d'équipe peut modifier.
    ```
 3. Dans les réglages d'Authentication, désactiver les nouvelles inscriptions.
 
+## Les deux phases d'un van
+
+- **Phase test** : on aménage (meubles, étagères, cotes) et on voit le nombre maximal de livres.
+- **Phase live** : la même structure, avec seulement les livres en stock. On cherche un livre pour savoir où le poser ou le trouver.
+
+La place d'un livre est calculée : par rayon, puis format, puis auteur. Ajouter ou vendre un livre peut décaler les suivants.
+
 ## Les fichiers
 
 | Fichier | Rôle |
 | --- | --- |
 | `commun.js`, `commun.css` | Connexion, données en direct, style partagé |
 | `van.js`, `van.css` | Le van en 3D, les rayons, les 10 vans |
+| `rangement.js` | Plan d'un van, capacité et place de chaque livre (utilisé par les deux pages) |
 | `livres.js`, `livres.css` | Recherche BnF, fiches, stock, scanner, export |
 | `base/01-creation.sql`, `base/02-stock-et-vans.sql` | La base, à lancer dans cet ordre sur un projet Supabase neuf |
 | `.github/workflows/sauvegarde.yml` | Copie de la base deux fois par jour dans la branche `sauvegardes` |

@@ -18,6 +18,9 @@ aside{overflow:auto;padding:14px 18px 32px;border-left:1px solid var(--line);out
 .m{height:14px;background:var(--soft);border-radius:4px;overflow:hidden;margin:4px 0 12px}.m i{display:block;height:100%;background:var(--ink)}.m.bad i{background:var(--acc)}.two{display:flex;justify-content:space-between;gap:10px}
 aside ul{margin:6px 0;padding-left:18px}aside li{margin:5px 0}.al{list-style:none;padding:0!important}.al li{background:var(--soft);border-radius:8px;padding:9px 12px}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* Phase test / phase live, et place d'un livre */
+#phase{display:flex;gap:6px;margin-bottom:12px}#phase button{flex:1;line-height:1.15;padding:8px 10px;text-align:left}#phase b,#phase small{display:block}#phase b{font-size:19px}#phase [aria-pressed=true] small{color:inherit}
+aside dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0}aside dt{color:var(--mut)}aside dd{margin:0;font-weight:500}.place{border-left:6px solid var(--acc);padding:2px 0 2px 14px;margin:12px 0;font-size:18px}.place dd{font-weight:600}a.bouton{justify-content:center}
 /* Rayons */
 .ray{border-top:1px solid var(--line);padding:12px 0 10px 18px;position:relative}.ray::before{content:"";position:absolute;left:0;top:15px;bottom:14px;width:8px;border-radius:2px;background:var(--c)}.ray b{font-size:18px}.ray p{margin:3px 0}.ray .row{margin:8px 0 0}.ray .row>*{flex:0 1 auto}.ray ul{max-height:220px;overflow:auto}
 .choix{max-height:232px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:2px 12px;margin:2px 0 12px}.choix .ck{min-height:40px}aside legend{font-weight:600;font-size:17px}
