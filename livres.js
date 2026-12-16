@@ -40,9 +40,10 @@ function notice(rec,voulu){const Z=[...rec.getElementsByTagNameNS('*','datafield
 async function json(url,type,arret){const c=new AbortController,t=setTimeout(()=>c.abort(),15000);arret?.addEventListener('abort',()=>c.abort());try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('réponse '+r.status);return await r[type]()}finally{clearTimeout(t)}}
 const dejaVu=new Map;/* réponses gardées : une recherche refaite est immédiate */
 /* La BnF bloque quelques instants un poste trop pressé : 5 recherches au plus par quart de minute, les suivantes attendent */
+let repos=0;/* après un refus, une minute de pause : le catalogue de secours prend le relais */
 const passages=[];async function attendre(arret){for(;;){const t=Date.now();while(passages[0]<t-15e3)passages.shift();if(passages.length<5)break;await new Promise(f=>setTimeout(f,passages[0]+15050-t));if(arret.aborted)throw new Error('abandon')}}
-async function bnf(requete,n,debut=1,voulu,arret){const k=n+'|'+debut+'|'+requete;if(dejaVu.has(k))return dejaVu.get(k);if(arret)await attendre(arret);passages.push(Date.now());
- const d=new DOMParser().parseFromString(await json('https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcxchange&maximumRecords='+n+'&startRecord='+debut+'&query='+encodeURIComponent(requete),'text',arret),'text/xml');
+async function bnf(requete,n,debut=1,voulu,arret){const k=n+'|'+debut+'|'+requete;if(dejaVu.has(k))return dejaVu.get(k);if(Date.now()<repos)throw new Error('BnF en pause');if(arret)await attendre(arret);passages.push(Date.now());
+ const d=new DOMParser().parseFromString(await json('https://catalogue.bnf.fr/api/SRU?version=1.2&operation=searchRetrieve&recordSchema=unimarcxchange&maximumRecords='+n+'&startRecord='+debut+'&query='+encodeURIComponent(requete),'text',arret).catch(e=>{if(!arret?.aborted)repos=Date.now()+6e4;throw e}),'text/xml');
  const R={total:+(d.getElementsByTagNameNS('*','numberOfRecords')[0]?.textContent||0),L:[...d.getElementsByTagNameNS('info:lc/xmlns/marcxchange-v2','record')].map(r=>notice(r,voulu))};if(dejaVu.size>80)dejaVu.delete(dejaVu.keys().next().value);dejaVu.set(k,R);return R}
 /* Secours pour les livres absents de la BnF */
 async function ouverte(num){const b=(await json(`https://openlibrary.org/api/books?bibkeys=ISBN:${num}&format=json&jscmd=data`,'json'))['ISBN:'+num];if(!b)return null;const pages=b.number_of_pages||null;
