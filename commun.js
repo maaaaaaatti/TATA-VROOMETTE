@@ -74,7 +74,7 @@ function note(w,m){if(m==w)return 0;if(m.startsWith(w))return 1;const n=w.length
 function trouver(q,L,livre=x=>x){const T=norm(q).split(' ').filter(Boolean),U=T.filter(w=>!VIDES.has(w)),M=U.length?U:T;if(!M.length)return{L:[...L],approx:false,vide:true};
  const memo=M.map(()=>new Map),colle=M.join(''),R=[];
  for(const x of L){const l=livre(x);let s=0,absent=0,faute=0;M.forEach((w,i)=>{let b=99;for(const m of l.mots){let v=memo[i].get(m);if(v===undefined)memo[i].set(m,v=note(w,m));if(v<b&&!(b=v))break}if(b==99&&w.length>4&&l.colle.includes(w))b=2;if(b==99)absent++;else{s+=b;if(b>2)faute++}});
-  if(absent&&colle.length>4&&l.colle.includes(colle)){absent=0;s=2}if(absent>(M.length>2?1:0))continue;R.push({x,s:s+absent*8,net:!absent&&!faute})}
+  if(absent&&colle.length>4&&l.colle.includes(colle)){absent=0;s=2}if(absent>(M.length>2?1:0))continue;const c=l.colle;R.push({x,s:s+absent*8-(c.startsWith(colle)?1:0)+Math.min(1,Math.max(0,c.length-colle.length)/40),net:!absent&&!faute})}
  const net=R.filter(r=>r.net);return{L:(net.length?net:R).sort((a,b)=>a.s-b.s).map(r=>r.x),approx:!net.length&&R.length>0}}
 
 /* ---------- Livres et stock, gardés à jour en direct ---------- */
