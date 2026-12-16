@@ -28,10 +28,10 @@ function dire(texte,bouton,fn){
 /* ---------- Événements entre les fichiers ---------- */
 const ecoute={},on=(e,f)=>(ecoute[e]||=[]).push(f),emettre=(e,x)=>(ecoute[e]||[]).forEach(f=>f(x));
 
-/* ---------- Session : un compte d'équipe, partagé ---------- */
+/* ---------- Session : un compte d'équipe, partagé (se déconnecter ne touche que cet appareil) ---------- */
 let equipe=false,apres=null;
 function compte(){const c=$('.tete .compte');if(c)c.innerHTML=equipe?'<span class="bien">Équipe connectée</span><button type="button" id="sortir" aria-label="Se déconnecter">Se déconnecter</button>':'<button type="button" id="entrer">Se connecter</button>'}
-async function verifier(s){let ok=false;if(s){const{data,error}=await sb.rpc('est_equipe');ok=!error&&data===true}
+async function verifier(s){let ok=false;if(s){const{data,error}=await sb.rpc('est_equipe');if(error&&!error.code){setTimeout(async()=>verifier((await sb.auth.getSession()).data.session),4000);return}ok=data===true}
  if(ok===equipe)return;equipe=ok;compte();if(ok)chargerPrive();else prive.clear();emettre('session',ok);const f=apres;apres=null;if(ok&&f)f()}
 sb.auth.onAuthStateChange((e,s)=>{if(e!='TOKEN_REFRESHED')setTimeout(verifier,0,s)});
 function connexion(fn){apres=fn||null;let d=$('#dconnexion');
@@ -45,13 +45,13 @@ function connexion(fn){apres=fn||null;let d=$('#dconnexion');
   $('form',d).onsubmit=async e=>{e.preventDefault();const b=$('.pri',d),err=$('#dco-e');b.disabled=true;err.textContent='';
    const{error}=await sb.auth.signInWithPassword({email:$('#dco-m').value.trim(),password:$('#dco-p').value});
    if(error)err.textContent=/invalid login/i.test(error.message)?'Adresse ou mot de passe incorrect.':/not confirmed/i.test(error.message)?"Ce compte n'est pas confirmé dans Supabase.":motif(error);
-   else{const{data,error:x}=await sb.rpc('est_equipe');if(data===true)d.close();else{err.textContent=x?motif(x):"Ce compte existe, mais il n'est pas encore ajouté à l'équipe.";await sb.auth.signOut()}}
+   else{const{data,error:x}=await sb.rpc('est_equipe');if(data===true)d.close();else{err.textContent=x?motif(x):"Ce compte existe, mais il n'est pas encore ajouté à l'équipe.";await sb.auth.signOut({scope:'local'})}}
    b.disabled=false}}
  d.showModal()}
 const exiger=fn=>equipe?fn():connexion(fn);
 function tete(page){const h=$('.tete'),a=(p,u,t)=>`<a href="${u}"${p==page?' aria-current="page"':''}>${t}</a>`;
  h.innerHTML=`<a class="saut" href="#contenu">Aller au contenu</a><a class="marque" href="./">TATA VROOMETTE</a><nav aria-label="Pages">${a('van','./','Van<span class="long">&nbsp;en 3D</span>')}${a('livres','livres.html','Livres<span class="long">&nbsp;et stock</span>')}</nav><div class="compte"></div>`;
- compte();h.addEventListener('click',e=>{if(e.target.id=='entrer')connexion();if(e.target.id=='sortir')sb.auth.signOut()})}
+ compte();h.addEventListener('click',e=>{if(e.target.id=='entrer')connexion();if(e.target.id=='sortir')sb.auth.signOut({scope:'local'})})}
 
 /* ---------- Livres et stock, gardés à jour en direct ---------- */
 const livres=new Map,stock=new Map,editeurs=new Map,prive=new Map,etat={pret:false,erreur:null,quand:0};
