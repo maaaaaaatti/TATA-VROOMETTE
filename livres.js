@@ -65,7 +65,7 @@ const dit=(h,fautif)=>{const e=$('#etat');e.innerHTML=h;e.classList.toggle('aler
 const MANUEL=n=>`<button type="button" data-a="main"${n?` data-v="${esc(n)}"`:''}>Remplir à la main</button>`,SCAN=`<button type="button" class="pri" data-a="scanner">${ico('scan')}Scanner un livre</button>`;
 let rq=null,tour=0,stop=null,source='stock',choisi=false,approx=false;
 /* ISBN complet : on ouvre la fiche, sans passer par une liste */
-async function parIsbn(i){const n=++tour;stop?.abort();const l=[...livres.values()].find(l=>l.isbn==i);$('#q').value='';raz();filtrer();if(l)return ouvrir(l.id);
+async function parIsbn(i,garde){const n=++tour;stop?.abort();const l=[...livres.values()].find(l=>l.isbn==i);if(!garde){$('#q').value='';raz()}filtrer();if(l)return ouvrir(l.id);
  dit('Recherche du livre…');const dix=isbn10(i);let panne=0;
  const A=bnf(`(bib.isbn adj "${i}")`+(dix?` or (bib.isbn adj "${dix}")`:''),1,1,i).then(x=>x.L[0]).catch(()=>{panne=1}),B=ouverte(i).catch(()=>null);const L=await A||await B;if(n!=tour)return;
  if(L){dit('');return nouveau(L)}dit(`${panne?'Le catalogue ne répond pas.':`Aucun livre trouvé pour ${esc(i)}.`} ${MANUEL(i)}`,1)}
@@ -226,7 +226,9 @@ async function journal(){const z=$('#journal',fi),id=cur?.l.id;if(!z)return;cons
 function listes(){const o=(id,L)=>$(id).innerHTML=[...new Set(L)].filter(Boolean).map(v=>`<option value="${esc(v)}">`).join('');o('#l-genre',[...GENRES,...idx.map(x=>x.l.genre)]);o('#l-editeur',[...editeurs.keys()].sort());o('#l-distrib',[...DISTRIBUTEURS,...editeurs.values()]);o('#l-style',idx.flatMap(x=>x.l.styles||[]))}
 const montrerFiche=()=>{if(!fi.open)fi.showModal();fi.scrollTop=0;fi.classList.remove('bas')};
 function ouvrir(id){const l=livres.get(id);if(!l)return;cur={l};peindre();montrerFiche()}
-function nouveau(l){exiger(()=>{cur={l,neuf:1};peindre();montrerFiche();($('#f-titre',fi)&&!l.titre?$('#f-titre',fi):$('#a-q',fi))?.focus()})}
+/* Plusieurs tomes d'une même recherche : le rayon choisi pour le premier est proposé pour les suivants */
+let suiteRayon=null;
+function nouveau(l){exiger(()=>{cur={l,neuf:1};if(rq&&suiteRayon?.q==rq.q&&P.S?.sec.some(s=>s.id==suiteRayon.id))cur.rayon=suiteRayon.id;peindre();montrerFiche();($('#f-titre',fi)&&!l.titre?$('#f-titre',fi):$('#a-q',fi))?.focus()})}
 const viergeP=()=>({type:'produit',titre:'',genre:'Journal',styles:[],format:'poche',tva:2.1,source:'manuel'}),vierge=n=>({isbn:n||null,titre:'',styles:[],format:'poche',mesures_estimees:true,source:'manuel'});
 let serie=false;fi.onclose=()=>{cur=null;if(!serie&&innerWidth>900)$('#q').focus({preventScroll:true})};TV.fermable(fi);
 
@@ -250,7 +252,9 @@ async function ecrireFiche(id){const{l,distrib}=lireFiche();if(l.couverture?.sta
 async function relire(id){const L=ok(await sb.from('stock').select('*').eq('livre_id',id));for(const[k,s]of stock)if(s.livre_id==id)stock.delete(k);for(const s of L)stock.set(s.id,s);if(L.length)for(const p of ok(await sb.from('stock_prive').select('*').in('stock_id',L.map(s=>s.id))))prive.set(p.stock_id,p.prix_achat);maj(true);journal()}
 async function faire(zone,fn,D=fi){const B=[...D.querySelectorAll('button')].filter(b=>!b.disabled),e=zone&&$(zone,D);if(e)e.textContent='';B.forEach(b=>b.disabled=true);try{await fn()}catch(x){const m=x instanceof Saisie?x.message:motif(x);if(e){e.textContent=m;const c=x.champ&&$('#'+x.champ,D);if(c){const d=c.closest('details');if(d)d.open=true;setTimeout(()=>c.focus(),30)}else e.scrollIntoView({block:'center'})}else rate(m)}finally{B.forEach(b=>b.disabled=false)}}
 fi.addEventListener('submit',e=>{e.preventDefault();
- if(cur.neuf)faire('#f-err',async()=>{const a=lireAjout(),c={rayon:cur.rayon,rnom:($('#a-rnom',fi)?.value||'').trim().slice(0,40),etat:a.p_etat};if(c.rayon=='neuf'&&!c.rnom)throw new Saisie('Écris le nom du nouveau rayon.','a-rnom');enSerie=!!$('#a-serie',fi)?.checked;const l=await ecrireFiche();ok(await sb.rpc('entrer_stock',{p_livre:l.id,...a}));await relire(l.id);if(l.type!='produit')poserRayon(l,c);serie=enSerie&&l.type!='produit';fi.close();$('#q').value='';raz();filtrer();dire(`Ajouté : ${l.titre}, ${pl(a.p_quantite,'exemplaire')}.`);signale($(`.lig[data-v="${l.id}"] .q b`));if(serie)camera();serie=false});
+ if(cur.neuf)faire('#f-err',async()=>{const a=lireAjout(),c={rayon:cur.rayon,rnom:($('#a-rnom',fi)?.value||'').trim().slice(0,40),etat:a.p_etat};if(c.rayon=='neuf'&&!c.rnom)throw new Saisie('Écris le nom du nouveau rayon.','a-rnom');enSerie=!!$('#a-serie',fi)?.checked;
+  // Livre pris dans les résultats : on reste sur la recherche, pour ajouter les suivants
+  const garde=source=='bnf'&&rq?.total>0&&$('#q').value.trim()==rq.q;if(garde)choisi=true;const l=await ecrireFiche();ok(await sb.rpc('entrer_stock',{p_livre:l.id,...a}));await relire(l.id);if(l.type!='produit')poserRayon(l,c);serie=enSerie&&l.type!='produit';fi.close();if(garde){if(c.rayon!=null)suiteRayon={q:rq.q,id:P.rayonDe(l,c.etat)?.id};filtrer();resultats()}else{$('#q').value='';raz();filtrer()}dire(`Ajouté : ${l.titre}, ${pl(a.p_quantite,'exemplaire')}.`);signale($(garde?`#res .lig[data-v="${l.id}"] .deja`:`.lig[data-v="${l.id}"] .q b`));if(serie)camera();serie=false});
  else faire('#f-err',async()=>{const l=await ecrireFiche(cur.l.id);cur={l:livres.get(l.id)};maj();peindre();fi.scrollTop=0;dire('Fiche enregistrée.')})});
 
 /* ---------- Plusieurs livres à la fois : on coche, puis une seule question ---------- */
@@ -279,7 +283,7 @@ $('#ca-f').onsubmit=e=>{e.preventDefault();const q=$('#ca-q').value.trim();if(!q
 const mettreRayon=(I,r)=>P.modifier(S=>{const X=new Set(I);for(const s of S.sec){s.li=(s.li||[]).filter(i=>!X.has(i));if(s.id==r)s.li.push(...I)}});
 const menu=(b,L)=>pop(b,L.filter(Boolean).map(([a,v,t,i,c])=>`<button type="button"${c===undefined?'':` aria-pressed="${c}"`} data-a="${a}" data-v="${esc(v)}">${i?ico(i):c===undefined?'':`<span class="ico">${c?ico('coche'):''}</span>`}${t}</button>`).join(''));
 const A={
- fiche:ouvrir,main:n=>{cam.close();nouveau(vierge(n))},prendre:i=>{const l=rq.vus[i];l.source=='openlibrary'?parIsbn(l.isbn):nouveau(l)},suite,entrer:()=>TV.connexion(()=>cur&&peindre()),recharger:()=>TV.charger(),
+ fiche:ouvrir,main:n=>{cam.close();nouveau(vierge(n))},prendre:i=>{const l=rq.vus[i];l.source=='openlibrary'?parIsbn(l.isbn,1):nouveau(l)},suite,entrer:()=>TV.connexion(()=>cur&&peindre()),recharger:()=>TV.charger(),
  source:k=>{source=k;choisi=true;const q=$('#q').value.trim();if(k=='bnf'&&rq?.q!=q){clearTimeout(tc);cataloguer(q)}etiquettes()},corrige:q=>{$('#q').value=q;filtrer()},
  ajouter:()=>petit('Ajouter au stock',`<div class="tuiles"><button type="button" data-a="scanner">${ico('livre')}Livre<small>Scanner ou taper l'ISBN</small></button><button type="button" data-a="produit">${ico('tag')}Autre produit<small>Journal, goodies, merch</small></button></div>`),
  scanner:()=>{pt.close();exiger(camera)},produit:()=>{pt.close();nouveau(viergeP())},
