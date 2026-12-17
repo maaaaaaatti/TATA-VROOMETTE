@@ -28,10 +28,8 @@ figcaption{position:sticky;left:var(--s6);display:flex;align-items:flex-start;ga
 .place-av{min-height:0;padding:0;border:1.5px dashed color-mix(in srgb,var(--ink) 34%,transparent);border-radius:var(--r-cover);background:none;color:var(--mut);overflow:visible;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.place-av::after{content:"";position:absolute;inset:auto -8px -8px;height:6px;background:var(--pl);border-radius:3px;pointer-events:none}.place-av:hover{background:var(--soft);color:var(--ink)}.place-av.garni{border-color:transparent;background:none;cursor:grab}.place-av.garni .couv{box-shadow:0 3px 8px var(--shelf-shade)}.place-av img{pointer-events:none}.place-av.prise{opacity:.35}.place-av.cible{outline:4px solid var(--focus);outline-offset:2px}.cherche .place-av:not(.trouve){opacity:.35}.place-av.trouve{outline:4px solid var(--ink);outline-offset:2px}
 #vole{position:fixed;z-index:20;pointer-events:none;rotate:3deg;translate:-50% -50%;box-shadow:var(--shadow-window)}
 /* Présentation */
-.mode-f{flex:none!important;display:inline-flex;color:var(--mut)}.mode-f .ico{width:18px;height:18px}.encre[aria-pressed=true] .mode-f{color:inherit}
 .rampe{overflow-x:auto;margin:var(--s5) calc(-1*var(--s8)) var(--s3);padding:4px var(--s8) 12px}.rampe:focus-visible{outline-offset:-3px}#dia>.seg{margin-top:var(--s2)}
 .vu-face{display:flex;gap:var(--s7);align-items:flex-start}.vu-face p:first-child{margin-top:0}.decale{display:flex;align-items:center;gap:var(--s4);margin-top:var(--s5);font-weight:var(--w-medium)}
-.facons{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}.facons .puce{min-height:66px;border-radius:var(--r-inner)}.facons em{display:block;font-style:normal;font-size:var(--t-xs);font-weight:var(--w-text)}
 #dia .mur .tuile:disabled{opacity:.5}#dia .mur .tuile:disabled small{color:var(--alert)}
 #vole .couv{width:100%!important}
 /* Fenêtres */

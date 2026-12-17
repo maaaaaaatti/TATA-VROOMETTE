@@ -22,9 +22,9 @@ Tout le monde peut consulter. Seul le compte d'équipe peut modifier.
    ```
 3. Dans les réglages d'Authentication, désactiver les nouvelles inscriptions.
 
-## Rayon en présentation
+## Case en présentation
 
-Un rayon se range par tranche ou en présentation. En présentation, les couvertures sont de face : un emplacement par titre, les autres exemplaires empilés derrière. On ajoute un livre avec les « + », on glisse les couvertures pour changer l'ordre, et « Ranger tout seul » ne touche pas à ces cases.
+Chaque case d'une bibliothèque se range par tranche ou en présentation ; ce réglage ne touche que cette case. En présentation, les couvertures sont de face : un emplacement par titre, les autres exemplaires empilés derrière. Avec les « + », on y met n'importe quel livre, quel que soit son rayon ; son rayon ne change pas. On glisse les couvertures pour changer l'ordre ou de case, et « Ranger tout seul » ne touche pas à ces cases. Dans le plan du van : `fa` sur le meuble, `{"ligne-colonne": [livres]}`.
 
 ## Les deux modes du Van 3D
 

@@ -11,7 +11,7 @@ button.case:hover{background:color-mix(in srgb,var(--bois) 18%,var(--shelf-back)
 .case.r{background:color-mix(in srgb,var(--c) 15%,var(--shelf-back))}button.case.r:hover{background:color-mix(in srgb,var(--c) 26%,var(--shelf-back))}
 .dos{position:absolute;bottom:20px;background:repeating-linear-gradient(90deg,#0003 0 1px,#fff4 1px 2px,transparent 2px calc(var(--e) - 1px),#0002 calc(var(--e) - 1px) var(--e)),var(--d);pointer-events:none;corner-shape:round;border-radius:2px 2px 0 0}
 .dos.ici{z-index:1;background:var(--ink);box-shadow:0 0 0 3px var(--shelf-back)}
-/* Rayon en présentation : couvertures de face, et emplacements vides avec un « + » */
+/* Case en présentation : couvertures de face, et emplacements vides avec un « + » */
 .fc,.fp{position:absolute;bottom:20px;display:grid;place-items:center;min-height:0;min-width:0;padding:0;border-radius:var(--r-cover)}.vif .fc,.vif .fp{bottom:26px}.seule .fc,.seule .fp{bottom:2px}
 .fc,button.fc:hover{border:0;background:none;box-shadow:0 2px 5px var(--shelf-shade)}button.fc{cursor:grab}button.fc:hover{filter:brightness(1.06)}.fc .couv{border-radius:inherit}.fc .couv>span{padding:2px;font-size:8px!important;line-height:1.1!important}.seule .fc .couv>span{padding:5px;font-size:var(--t-xs)!important;line-height:1.2!important}.fc img{pointer-events:none}
 .fc em{position:absolute;right:-3px;bottom:-3px;min-width:18px;padding:0 4px;border-radius:9px;corner-shape:round;background:var(--ink);color:var(--bg);font-size:var(--t-tiny);font-style:normal;font-weight:var(--w-strong);line-height:18px;text-align:center}
@@ -20,7 +20,7 @@ button.case:hover{background:color-mix(in srgb,var(--bois) 18%,var(--shelf-back)
 .case.vif{overflow:visible}.case.vif::before{bottom:26px}.vif .etiq{height:26px;line-height:24px}button.etiq{width:100%;min-height:0;padding:0 var(--s2) 0 0;border:0;border-radius:0;pointer-events:auto}button.etiq:hover{background:var(--pl2)}button.etiq:active{transform:none}.seule .case::before{bottom:0;border-radius:6px}.meuble.seule{margin:0 auto}
 /* La tablette, avec l'étiquette du rayon dessus */
 .etiq{position:absolute;inset:auto 0 0;height:20px;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding-right:var(--s2);font-size:var(--t-xs);font-weight:var(--w-strong);line-height:19px;background:var(--pl);color:var(--ink);white-space:nowrap;pointer-events:none}
-.etiq b{overflow:hidden;text-overflow:ellipsis}.r .etiq b{padding:0 var(--s3);border-radius:6px;background:var(--c);color:var(--t)}.etiq>span{flex:none;margin-left:auto}/* Ligne sans rayon ni livre : une tablette fine */.mince .etiq{height:8px}.mince::before{bottom:8px}
+.etiq b{overflow:hidden;text-overflow:ellipsis}.r .etiq b{padding:0 var(--s3);border-radius:6px;background:var(--c);color:var(--t)}.face:not(.r) .etiq b{padding:0 var(--s3);border-radius:6px;background:var(--card);color:var(--ink)}.etiq>span{flex:none;margin-left:auto}/* Ligne sans rayon ni livre : une tablette fine */.mince .etiq{height:8px}.mince::before{bottom:8px}
 .etiq i{font-style:normal}@container (max-width:95px){.etiq i{display:none}.etiq{padding-right:2px}}@container (max-width:58px){.etiq b{display:none}}@container (max-width:26px){.etiq{font-size:0}}
 .cherche .case:not(.trouve)>.dos{opacity:.28}.cherche .case:not(.trouve) .etiq>*{visibility:hidden}.case.trouve{box-shadow:0 0 0 3px var(--ink);z-index:1}
 /* Étiquette posée juste au-dessus du livre cherché */
