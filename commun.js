@@ -13,7 +13,7 @@ const euro=c=>c==null?'':(c/100).toLocaleString('fr-FR',{style:'currency',curren
 const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,' ').trim();
 /* Encre la plus lisible sur une couleur (contraste WCAG), et nuance qui garde ce contraste */
 const rvb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),lum=c=>rvb(c).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
-const encre=c=>1.05/(lum(c)+.05)>(lum(c)+.05)/(lum('#10242c')+.05)?'#fff':'#10242c',nuance=(c,k)=>{const v=encre(c)=='#fff'?0:255;return'#'+rvb(c).map(x=>Math.round(x+(v-x)*k).toString(16).padStart(2,'0')).join('')};
+const encre=c=>1.05/(lum(c)+.05)>(lum(c)+.05)/(lum('#1c1c1a')+.05)?'#fff':'#1c1c1a',nuance=(c,k)=>{const v=encre(c)=='#fff'?0:255;return'#'+rvb(c).map(x=>Math.round(x+(v-x)*k).toString(16).padStart(2,'0')).join('')};
 const cents=s=>{s=String(s).replace(/[\s€]/g,'').replace(',','.');if(!s)return null;const n=Math.round(parseFloat(s)*100);return/^\d*\.?\d*$/.test(s)&&Number.isFinite(n)?n:NaN};
 /* Prix TTC en centimes ; hors taxe à 5,5 % ; prix d'achat selon la remise retenue */
 const ht=(c,tva)=>c/(1+(+(tva??5.5))/100),remise=(v,t)=>Math.round(v*(100-t)/100),taux=()=>{try{return+localStorage.getItem('tv-remise')||35}catch(e){return 35}};

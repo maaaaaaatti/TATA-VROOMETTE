@@ -18,39 +18,42 @@
   --line-scale:1;      /* all border thicknesses */
 
   /* ---------- Colours: base palette ---------- */
-  --bg:light-dark(#f7f7f5,#161614);      /* page */
-  --card:light-dark(#ffffff,#20201d);    /* lists, windows, fields */
-  --ink:light-dark(#1c1c1a,#f3f3ee);     /* text */
-  --mut:light-dark(#5f5f5a,#b0b0a8);     /* secondary text */
-  --line:light-dark(#e6e6e1,#363631);    /* separators, button outlines */
-  --edge:light-dark(#91918a,#85857d);    /* outline of fields */
-  --soft:light-dark(#eeeeea,#2c2c28);    /* tinted areas, hover */
-  --acc:light-dark(#1c1c1a,#f3f3ee);     /* main action */
-  --on:light-dark(#ffffff,#1c1c1a);      /* text on the main action */
+  --bg:light-dark(#f7f7f5,#1a1410);      /* page */
+  --card:light-dark(#ffffff,#251c15);    /* lists, windows, fields */
+  --ink:light-dark(#1c1c1a,#f7eee4);     /* text */
+  --mut:light-dark(#5f5f5a,#c2b09d);     /* secondary text */
+  --line:light-dark(#e6e6e1,#3e3126);    /* separators, button outlines */
+  --edge:light-dark(#91918a,#98836e);    /* outline of fields */
+  --soft:light-dark(#eeeeea,#33281f);    /* tinted areas, hover */
+  --acc:light-dark(#1c1c1a,#f2a65f);     /* main action */
+  --on:light-dark(#ffffff,#271708);      /* text on the main action */
 
   /* ---------- Colours: meaning ---------- */
-  --chosen-bg:light-dark(#e3ede6,#2a3b30);   --chosen-ink:light-dark(#1f3b2b,#d3ead9);   --chosen-edge:light-dark(#5c8a6e,#7fae90);
-  --ok:light-dark(#2b6a48,#93cfaa);          --ok-bg:light-dark(#e3ede6,#2a3b30);
-  --warn:light-dark(#7d5200,#f0c877);        --warn-bg:light-dark(#faf0da,#3d331c);
-  --alert:light-dark(#a8391f,#ff9c85);       --alert-bg:light-dark(#fae9e4,#42261f);
-  --focus:light-dark(#3f7a5a,#93cfaa);       /* keyboard outline */
+  --chosen-bg:light-dark(#e3ede6,#4b2f19);   --chosen-ink:light-dark(#1f3b2b,#ffdcb8);   --chosen-edge:light-dark(#5c8a6e,#c98849);
+  --ok:light-dark(#2b6a48,#dccb94);          --ok-bg:light-dark(#e3ede6,#3a2e1b);
+  --warn:light-dark(#7d5200,#f5cd82);        --warn-bg:light-dark(#faf0da,#47300f);
+  --alert:light-dark(#a8391f,#ff9d86);       --alert-bg:light-dark(#fae9e4,#4d2118);
+  --focus:light-dark(#3f7a5a,#f2a65f);       /* keyboard outline */
 
   /* ---------- Colours: where they are used ---------- */
   --header-bg:var(--bg);
   --nav-on-bg:var(--soft);      --nav-on-ink:var(--ink);      /* current page in the menu */
   --button-bg:var(--card);      --button-ink:var(--ink);      --button-edge:var(--line);
   --field-bg:var(--card);       --field-edge:var(--edge);
-  --switch-on:light-dark(#ffffff,#47473f);   /* chosen part of a segmented control */
+  --switch-on:light-dark(#ffffff,#5a4431);   /* chosen part of a segmented control */
   --window-bg:var(--card);
   --backdrop:light-dark(rgba(28,28,26,.34),rgba(0,0,0,.6));   /* veil behind windows */
-  --toast-bg:light-dark(#1c1c1a,#f3f3ee); --toast-ink:light-dark(#ffffff,#1c1c1a);
+  --toast-bg:light-dark(#1c1c1a,#f7eee4); --toast-ink:light-dark(#ffffff,#271d14);
   --row-hover:var(--soft);
-  --cover-bg:light-dark(#efefeb,#2c2c28);                     /* book without a cover */
-  --sky:light-dark(#eceeea,#1c1e1b);                          /* behind the 3D van */
+  --cover-bg:light-dark(#efefeb,#33281f);                     /* book without a cover */
+  --sky:light-dark(#eceeea,#211913);                          /* behind the 3D van */
 
   /* ---------- Colours: shelves ---------- */
   --wood:#dcb988;               /* new furniture */
-  --wood-shade:#4a3621;         /* inside of the shelves */
+  --shelf-mix-light:#fffaf2;    /* mixed with the wood, light mode: softer planks */
+  --shelf-mix-dark:#3a1f0a;     /* same, dark mode */
+  --shelf-back:light-dark(#fffdf9,#1f1712);    /* back of the shelves */
+  --shelf-shade:light-dark(rgba(96,64,28,.2),rgba(0,0,0,.5));  /* shadows around and inside */
   --on-light:#1c1c1a;           /* text on wood and light colours */
   --on-dark:#fff;               /* text on dark colours */
   --label-3d:#a8391f;           /* red labels in the 3D view */

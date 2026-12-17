@@ -77,7 +77,7 @@ function shelf3d(o,b,g){const C=calc(o),W=mat(o.c,grain),{w,d,h,e}=o,K=RG.par[o.
  if(o.bar)for(const l of C.lev)if(l.rows)b(w,1.2,.8,0,l.y+F(l.k).h*.36,d/2+.4,'#7c4f27');
  for(const k of C.cases){const s=rayon(k.s);if(!s)continue;const q=new X.Mesh(new X.PlaneGeometry(C.len,Math.max(2.8,e+.8)),etiquette(s,C.len));q.position.set(k.x+C.len/2,k.y-e/2,d/2+.95);g.add(q)}
  const B=[];sd=11;
- if(reel())for(const k of K)for(const m of k.mis){const t=nuances(rayon(k.s)?.c||'#a3b3a7')[[...m.b.l.id].reduce((a,c)=>a+c.charCodeAt(0),0)%9],c=!U.livre?t:m.b.l.id==U.livre?VIF:t.clone().lerp(PALE,.78);for(let j=0;j<m.n;j++)B.push([m.x+(j+.5)*m.b.e,k.y,m.z-m.b.w/2+(m.b.l.id==U.livre?2:0),m.b.e*.95,m.b.h,m.b.w,c,m.b.l.id])}
+ if(reel())for(const k of K)for(const m of k.mis){const t=nuances(rayon(k.s)?.c||'#b9a48c')[[...m.b.l.id].reduce((a,c)=>a+c.charCodeAt(0),0)%9],c=!U.livre?t:m.b.l.id==U.livre?VIF:t.clone().lerp(PALE,.78);for(let j=0;j<m.n;j++)B.push([m.x+(j+.5)*m.b.e,k.y,m.z-m.b.w/2+(m.b.l.id==U.livre?2:0),m.b.e*.95,m.b.h,m.b.w,c,m.b.l.id])}
  else for(const r of C.runs){const t=Array.from({length:r.q},()=>.55+rnd()*.9),s=t.reduce((a,b)=>a+b,0),k=r.q*r.f.e/s,N=rayon(r.s)?nuances(rayon(r.s).c):COL;let x=r.x;for(const u of t){const th=u*k,dd=r.f.w*(.9+rnd()*.1);B.push([x+th/2,r.y,r.z-dd/2,th*.95,r.f.h*(.88+rnd()*.12),dd,N[rnd()*N.length|0]]);x+=th}}
  if(!B.length)return;const q=new X.InstancedMesh(bookG,[bm,bm,bm,bm,bs,bm],B.length),M=new X.Matrix4;B.forEach(([x,y,z,e,h,w,c],n)=>{M.makeScale(e,h,w).setPosition(x,y,z);q.setMatrixAt(n,M);q.setColorAt(n,c)});q.castShadow=q.receiveShadow=true;q.userData.livres=B.map(b=>b[7]);livres3d.push(q);g.add(q)}
 let obj={},box=[];
