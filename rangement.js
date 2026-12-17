@@ -51,8 +51,8 @@ function calc(o,noArch){
 const RANG={bd:0,gf:1,poche:2},CRIT={g:'Genre',st:'Style',ed:"Maison d'édition",f:'Format',et:'État'};
 const va=(s,b)=>(!s.g.length||s.g.includes(b.l.genre||CLASSER))&&(!s.ed.length||s.ed.includes(b.l.editeur))&&(!s.f.length||s.f.includes(b.l.format))&&(!s.et.length||s.et.includes(b.et))&&(!s.st.length||(b.l.styles||[]).some(x=>s.st.includes(x)));
 /* Exemplaires en stock dans le van ou dehors, triés par format puis par auteur */
-/* Rayon d'un livre : celui choisi à la main, sinon le premier dont les critères conviennent */
-const rayonPour=b=>E.S.sec.find(s=>s.li?.includes(b.l.id))||E.S.sec.find(s=>va(s,b));
+/* Rayon d'un livre : celui choisi à la main, sinon le premier dont les critères conviennent, sinon un rayon sans critère, qui prend le reste */
+const precis=s=>s.g.length||s.st.length||s.ed.length||s.f.length||s.et.length,rayonPour=(b,L=E.S.sec)=>L.find(s=>s.li?.includes(b.l.id))||L.find(s=>precis(s)&&va(s,b))||L.find(s=>!precis(s));
 /* Présentoir de face : étages et places par étage (même dessin que la 3D) */
 const etals=o=>({k:Math.max(1,Math.floor(o.h/34)),m:Math.max(1,Math.floor(o.w/19))});
 /* Le présentoir met en avant des livres pris n'importe où : on enlève un exemplaire des étagères du même endroit s'il y en a, sinon de l'autre */
@@ -90,5 +90,5 @@ function toutRanger(){const essai=serre=>{for(const o of E.S.items)if(o.cs)o.cs=
 function adapter(){for(const ext of[false,true]){const L=lots(ext),R={bd:0,gf:0,poche:0};for(const b of L)R[b.l.format]+=b.q*b.e*1.1;if(!L.length)continue;
  for(const o of libs(ext)){const cap=k=>rangs(o,F(k))*(o.w-(o.b+1)*o.e),l=[];for(;;){const k=['bd','gf','poche'].filter(k=>R[k]>0&&cap(k)>0&&need(o,[...l,k])<=o.h+.01).sort((a,b)=>R[b]-R[a])[0];if(!k)break;l.push(k);R[k]-=cap(k)}
   if(!l.length)continue;while(l.length<20&&need(o,[...l,'poche'])<=o.h+.01)l.push('poche');o.lv=l.sort((a,b)=>RANG[a]-RANG[b]);o.m='perso';fit(o)}}}
-return{SOL,ZONES,cote,basey,zone,entre,MODES,PAL,FORM,ETA,CLASSER,textes,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,rangs,calc,RANG,CRIT,va,rayonPour,lots,etals,libs,ranger,places,absents,attribuer,toutRanger,adapter};
+return{SOL,ZONES,cote,basey,zone,entre,MODES,PAL,FORM,ETA,CLASSER,textes,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,rangs,calc,RANG,CRIT,va,precis,rayonPour,lots,etals,libs,ranger,places,absents,attribuer,toutRanger,adapter};
 };
