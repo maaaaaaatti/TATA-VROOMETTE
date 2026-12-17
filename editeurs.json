@@ -1,5 +1,29 @@
 [
   {
+    "nom": "Crunchyroll",
+    "distributeur": null
+  },
+  {
+    "nom": "Dargaud Bénélux-Kana",
+    "distributeur": null
+  },
+  {
+    "nom": "Delcourt",
+    "distributeur": null
+  },
+  {
+    "nom": "Éditions de Noyelles",
+    "distributeur": null
+  },
+  {
+    "nom": "Éditions du Sous-sol",
+    "distributeur": null
+  },
+  {
+    "nom": "Éditions France loisirs",
+    "distributeur": null
+  },
+  {
     "nom": "Éditions Payot & Rivages",
     "distributeur": null
   },
@@ -8,7 +32,51 @@
     "distributeur": null
   },
   {
+    "nom": "Glénat",
+    "distributeur": null
+  },
+  {
+    "nom": "J'ai lu",
+    "distributeur": null
+  },
+  {
     "nom": "Kana",
+    "distributeur": null
+  },
+  {
+    "nom": "Kazé",
+    "distributeur": null
+  },
+  {
+    "nom": "Kbooks",
+    "distributeur": null
+  },
+  {
+    "nom": "Ki-oon",
+    "distributeur": null
+  },
+  {
+    "nom": "Kurokawa",
+    "distributeur": null
+  },
+  {
+    "nom": "Mana books",
+    "distributeur": null
+  },
+  {
+    "nom": "Panini France",
+    "distributeur": null
+  },
+  {
+    "nom": "Panini manga",
+    "distributeur": null
+  },
+  {
+    "nom": "Pika éd.",
+    "distributeur": null
+  },
+  {
+    "nom": "Tonkam",
     "distributeur": null
   }
 ]
