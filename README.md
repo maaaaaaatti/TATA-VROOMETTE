@@ -4,6 +4,7 @@ Le site du van-librairie : aménager le van en 3D, référencer les livres et su
 
 - **Vendre** (`vendre.html`) : on scanne (appareil photo ou douchette) ou on cherche, le total s'affiche, un bouton termine la vente. Remise, monnaie à rendre, annulation de toute la vente.
 - **Stock** (`index.html`, page d'accueil) : livres, journaux, goodies et merch. Recherche tolérante aux fautes dans le stock, puis dans le catalogue de la BnF, scan du code-barres, vente, export.
+- **Inventaire** (`inventaire.html`, ouvert depuis le menu « ⋯ » de Stock ou de Rayons) : on choisit une étagère ou tout le stock, on scanne tout, le site montre les écarts et corrige seulement ce qu'on coche.
 - **Rayons** (`rayons.html`) : les bibliothèques vues de face. On choisit un rayon et on glisse sur les cases ; on choisit aussi les livres des présentoirs, qu'ils soient rangés dans le van ou dehors. Les meubles sont sur deux lignes qui défilent de côté : à l'intérieur, puis à l'extérieur (portes arrière d'abord, meubles posés dehors ensuite). Au-dessus de chacun : son nom, sa place en mots et sur un petit plan du van.
 - **Van 3D** (`van.html`, ouvert depuis Rayons) : aménager les 10 vans partagés, dedans, dehors et sur les portes arrière.
 - **Ventes** (`ventes.html`) : historique et totaux par jour, semaine, mois ou année (équipe seulement).
@@ -44,6 +45,7 @@ La place d'un livre est calculée : par rayon, puis format, puis auteur. Son ray
 | `rayons.js`, `rayons.css` | La mise en rayon en 2D et les présentoirs |
 | `boutique.js` | Codes-barres, vente en cours, livres mis de côté, sauvegarde (toutes les pages) |
 | `vendre.js`, `vendre.css` | La page Vendre |
+| `inventaire.html`, `inventaire.js` | L'inventaire |
 | `plans.js` | Lecture et modification des plans depuis Stock et Rayons |
 | `van.js`, `van.css` | Le van en 3D, les vans partagés |
 | `ventes.html`, `ventes.js` | Historique des ventes, totaux, export (équipe seulement) |

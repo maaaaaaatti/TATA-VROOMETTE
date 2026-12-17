@@ -75,6 +75,10 @@ async function envoyer(P,force){const r=await sb.rpc('vendre_panier',{p_panier:P
  await relireLignes([...new Set(P.lignes.map(x=>x.stock))]).catch(()=>{});if(P.lignes.some(x=>x.reservation))emettre('boutique');return V}
 async function annulerVente(V,I=[]){if(V.panier)ok(await sb.rpc('annuler_panier',{p_panier:V.panier}));else for(const v of V.ventes){const n=V.remis?.[v];/* au prix normal d'abord : l'article revient dans sa ligne */if(n)ok(await sb.rpc('corriger_vente',{p_vente:v,p_prix_vente:n[0],p_prix_achat:n[1]}));ok(await sb.rpc('annuler_vente',{p_vente:v,p_remettre:true}))}if(I.length)await relireLignes(I).catch(()=>{});emettre('boutique')}
 
+/* Corriger une quantité, en disant pourquoi */
+const RAISONS={perdu:'Perdu',abime:'Abîmé',vole:'Volé',donne:'Donné',rendu:'Rendu au distributeur',erreur:'Erreur de saisie',inventaire:'Inventaire',ecart:'Écart corrigé à la vente',annulation:'Annulation'};
+async function corrigerStock(id,delta,raison){const r=await sb.rpc('corriger_stock',{p_stock:id,p_delta:delta,p_raison:raison});if(absente(r.error))ok(await sb.rpc('ajuster_stock',{p_stock:id,p_delta:delta,p_motif:'correction'}));else ok(r)}
+
 /* La vente en cours : gardée sur cet appareil, même si on change de page */
 let panier=[];try{panier=JSON.parse(localStorage.getItem('tv-panier'))||[]}catch(e){}
 const garderPanier=()=>{try{localStorage.setItem('tv-panier',JSON.stringify(panier))}catch(e){}emettre('panier')};
@@ -91,7 +95,7 @@ async function sauvegarder(){const T={livres:'id',stock:'id',editeurs:'nom',vans
 const derniereSauvegarde=()=>{let d=null;try{d=localStorage.getItem('tv-sauvegarde')}catch(e){}if(!d)return'Jamais faite sur cet appareil';const j=Math.floor((Date.now()-new Date(d))/864e5);return j<1?"Faite aujourd'hui":j==1?'Faite hier':`Faite il y a ${j} jours`};
 document.addEventListener('click',async e=>{if(!e.target.closest('#sauver'))return;try{TV.dire('Sauvegarde en cours…');const r=await sauvegarder();TV.dire(`Sauvegarde téléchargée : ${pl(r.livres,'titre')} et ${pl(r.ventes,'vente')}.`)}catch(x){TV.rate(x)}});
 
-Object.assign(TV,{ETATS,isbn,cle13,chiffres,codeLigne,lireCode,bip,scanner,fermerScanner,cote,reassort,depots,complement,vendre,annulerVente,auPanier,garderPanier,comptePanier,relireLignes,sauvegarder,derniereSauvegarde,absente});
+Object.assign(TV,{ETATS,RAISONS,corrigerStock,isbn,cle13,chiffres,codeLigne,lireCode,bip,scanner,fermerScanner,cote,reassort,depots,complement,vendre,annulerVente,auPanier,garderPanier,comptePanier,relireLignes,sauvegarder,derniereSauvegarde,absente});
 Object.defineProperties(TV,{plus:{get:()=>plus},panier:{get:()=>panier,set:v=>{panier=v;garderPanier()}}});
 if(TV.equipe)complement();
 })();
