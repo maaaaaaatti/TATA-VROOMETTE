@@ -230,8 +230,48 @@ begin
   if not public.est_equipe() then raise exception 'Réservé à l''équipe' using errcode = '42501'; end if;
   update public.rachats set annule_le = now() where id = p_rachat and annule_le is null returning * into r;
   if not found then return false; end if;
+  -- La ligne a pu être réunie avec une autre depuis : on prend alors celle du même livre dans le même état
+  if not exists (select 1 from public.stock where id = r.stock_id) then
+    select id into r.stock_id from public.stock where livre_id = r.livre_id and etat = r.etat and quantite >= r.quantite
+    order by (lieu = 'depot') = (r.provenance = 'depot') desc, quantite desc limit 1; end if;
   perform public.corriger_stock(r.stock_id, -r.quantite, 'annulation');
   return true;
+end $$;
+
+-- Changer le prix ou l'état d'une ligne (remplace la fonction de 02) : si une ligne identique existe, les deux se
+-- réunissent, et les ventes et rachats passés suivent. Jamais entre les livres de deux personnes différentes.
+create or replace function public.modifier_ligne(p_stock uuid, p_etat text, p_prix_vente integer, p_prix_achat integer)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare s public.stock; d uuid;
+begin
+  if not public.est_equipe() then raise exception 'Réservé à l''équipe' using errcode = '42501'; end if;
+  select * into s from public.stock where id = p_stock for update;
+  if not found then raise exception 'Ligne de stock introuvable'; end if;
+  select id into d from public.stock
+  where livre_id = s.livre_id and lieu = s.lieu and etat = p_etat
+    and prix_vente is not distinct from p_prix_vente and id <> s.id for update;
+  if d is null then
+    d := s.id;
+    update public.stock set etat = p_etat, prix_vente = p_prix_vente, modifie_le = now() where id = d;
+  else
+    if s.lieu = 'depot' and s.quantite > 0 and exists (select 1 from public.stock where id = d and quantite > 0)
+       and (select depot from public.stock_prive where stock_id = s.id) is distinct from (select depot from public.stock_prive where stock_id = d) then
+      raise exception 'Quelqu''un d''autre a déposé ce livre au même prix. Change un peu le prix pour les séparer.'; end if;
+    update public.stock_prive set depot = (select depot from public.stock_prive where stock_id = s.id)
+    where stock_id = d and s.lieu = 'depot' and s.quantite > 0;
+    update public.stock set quantite = quantite + s.quantite, modifie_le = now() where id = d;
+    update public.mouvements set stock_id = d where stock_id = s.id;
+    update public.rachats set stock_id = d where stock_id = s.id;
+    delete from public.stock where id = s.id;
+  end if;
+  insert into public.stock_prive (stock_id, prix_achat) values (d, p_prix_achat)
+  on conflict (stock_id) do update set prix_achat = excluded.prix_achat;
+  if p_etat <> s.etat and s.quantite > 0 then
+    insert into public.mouvements (livre_id, lieu, etat, delta, motif) values
+      (s.livre_id, s.lieu, s.etat, -s.quantite, 'correction'),
+      (s.livre_id, s.lieu, p_etat,  s.quantite, 'correction');
+  end if;
+  return d;
 end $$;
 
 -- Dépôts : note que les ventes d'une personne lui ont été payées
@@ -245,12 +285,15 @@ begin
   get diagnostics n = row_count; return n;
 end $$;
 
+-- Droit inutile : vider d'un coup la mémoire du catalogue
+revoke truncate, references, trigger on public.catalogue_cache from authenticated;
+
 do $$
 declare f text;
 begin
   foreach f in array array['vendre_panier(uuid, jsonb, timestamptz, boolean)', 'annuler_panier(uuid)', 'corriger_stock(uuid, integer, text)',
       'racheter(uuid, text, integer, integer, integer, text, text, text)', 'annuler_rachat(uuid)', 'regler_depot(text)',
-      'vendre(uuid, integer)', 'annuler_vente(bigint, boolean)'] loop
+      'modifier_ligne(uuid, text, integer, integer)', 'vendre(uuid, integer)', 'annuler_vente(bigint, boolean)'] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;

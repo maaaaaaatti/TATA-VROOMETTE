@@ -84,3 +84,5 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3) var(--s7)
 .compte #aide{padding-inline:var(--s5)}.aides{display:grid;gap:var(--s6);margin:0;padding:0;list-style:none}.aides b{display:block}.aides p{margin:2px 0 0;color:var(--mut)}#daide{width:min(620px,96vw)}#daide details{border-top:var(--b) solid var(--line)}
 @media(max-width:900px){.compte #aide span{display:none}.compte #aide{padding:0;width:var(--h-small)}}
 #daide h3{margin:var(--s8) 0 var(--s5);padding-top:var(--s6);border-top:var(--b) solid var(--line)}
+html{-webkit-tap-highlight-color:transparent}
+.compte #aide{flex:none;min-width:var(--h-small)}

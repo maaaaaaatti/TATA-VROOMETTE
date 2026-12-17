@@ -20,5 +20,5 @@ const A={entrer:()=>TV.connexion(),relire:lire,imprimer:()=>print(),
  annuler:id=>{const r=L.find(r=>r.id==id);pt.innerHTML=`${haut('Annuler ce rachat ?','pt-t')}<div class="pile"><p><b>${esc(livres.get(r.livre_id)?.titre||'')}</b> sera enlevé du stock. La ligne ${r.numero} reste dans la liste, marquée « annulé ».</p><p class="alerte" id="p-err" role="alert"></p><button type="button" class="grave pri grand" data-a="oui" data-v="${id}">Annuler le rachat</button><button type="button" data-ferme>Garder</button></div>`;pt.showModal()},
  oui:async(id,b)=>{b.disabled=true;const{error}=await sb.rpc('annuler_rachat',{p_rachat:id});b.disabled=false;if(error)return $('#p-err').textContent=TV.motif(error);pt.close();dire('Rachat annulé.');await TV.charger();lire()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v,b)});document.addEventListener('change',e=>{if(e.target.id=='mois'){mois=e.target.value;peindre()}});
-TV.on('plus',lire);TV.on('session',()=>{if(!TV.equipe){L=null;peindre()}});TV.on('livres',()=>!pt.open&&peindre());peindre();TV.charger();
+TV.on('plus',lire);TV.on('session',()=>{if(!TV.equipe){L=null;peindre()}});TV.on('livres',()=>!pt.open&&peindre());peindre();TV.charger();if(TV.plus)lire();/* le compte a pu être vérifié avant que ce fichier arrive */
 })();

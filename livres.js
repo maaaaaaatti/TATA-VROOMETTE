@@ -333,7 +333,7 @@ function exporter(){const eq=TV.equipe,c=v=>v==null?null:v/10,p=v=>v==null?null:
 /* ---------- Scanner ---------- */
 const camera=()=>TV.scanner({titre:'Scanner un livre',lu:c=>parCode(c),tape:chercherTape,bas:'<button type="button" class="nu-b" data-a="main">Livre sans code-barres</button>'});
 /* Un code lu, par l'appareil photo ou la douchette : une de nos étiquettes, un livre connu, ou un nouveau livre */
-function parCode(c){const r=TV.lireCode(c);if(r.livre){ouvrir(r.livre.id);if(r.ligne){cur.lot=r.ligne.id;rafraichir()}return}if(r.isbn)return parIsbn(r.isbn);dit(`Le code ${esc(r.code)} n'est pas un livre connu. ${MANUEL()}`,1)}
+function parCode(c){const r=TV.lireCode(c);if(r.livre){ouvrir(r.livre.id);if(r.ligne){cur.lot=r.ligne.id;rafraichir()}return}if(r.isbn)return parIsbn(r.isbn);if(/^2\d{12}$/.test(r.code))return dit("Cette étiquette n'est plus à jour. Cherche le livre par son titre.",1);dit(`Le code ${esc(r.code)} n'est pas un livre connu. ${MANUEL()}`,1)}
 TV.on('code',c=>{if($('#petit').open||cur&&(cur.neuf||cur.edite||cur.rachat))return;TV.fermerScanner();fi.close();ft.close();exiger(()=>parCode(c))});
 function chercherTape(q){const r=TV.lireCode(q);if(r.livre){TV.fermerScanner();return parCode(q)}TV.fermerScanner();$('#q').value=q;choisi=true;source='bnf';filtrer();$('#rech').requestSubmit();if(!isbn(q)){choisi=true;source='bnf';if(rq?.q!=q)cataloguer(q);etiquettes()}}
 

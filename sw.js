@@ -3,7 +3,7 @@
    Les données du stock ne passent pas par ici (voir « coffre » dans commun.js). */
 const V=new URL(location).searchParams.get('v')||'0',SITE='site-'+V,COUV='couvertures',NB=3000;
 const PAGES=['index','vendre','rayons','van','ventes','inventaire','etiquettes','occasion','suivi'].map(p=>p+'.html');
-const FICHIERS=['theme.css','commun.css','livres.css','vendre.css','etagere.css','rayons.css','van.css','occasion.css','commun.js','aide.js','boutique.js','tableur.js','rangement.js','plans.js','etagere.js','livres.js','vendre.js','rayons.js','van.js','ventes.js','inventaire.js','etiquettes.js','occasion.js','suivi.js'].map(f=>f+'?v='+V);
+const FICHIERS=['theme.css','commun.css','livres.css','vendre.css','etagere.css','rayons.css','van.css','occasion.css','debut.js','commun.js','aide.js','boutique.js','tableur.js','rangement.js','plans.js','etagere.js','livres.js','vendre.js','rayons.js','van.js','ventes.js','inventaire.js','etiquettes.js','occasion.js','suivi.js'].map(f=>f+'?v='+V);
 const FIXES=['lib/supabase.js','lib/code-barres.js','lib/zxing_reader.wasm','lib/three.min.js','lib/OrbitControls.js','polices/schibsted-grotesk.woff2','polices/schibsted-grotesk-ext.woff2','icone.svg','manifest.webmanifest','icones/192.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(SITE).then(c=>c.addAll([...PAGES,...FICHIERS,...FIXES].map(u=>new Request(u,{cache:'no-cache'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k.startsWith('site-')&&k!=SITE).map(k=>caches.delete(k)))).then(()=>clients.claim())));
