@@ -22,6 +22,10 @@ Tout le monde peut consulter. Seul le compte d'équipe peut modifier.
    ```
 3. Dans les réglages d'Authentication, désactiver les nouvelles inscriptions.
 
+## Rayon en présentation
+
+Un rayon se range par tranche ou en présentation. En présentation, les couvertures sont de face : un emplacement par titre, les autres exemplaires empilés derrière. On ajoute un livre avec les « + », on glisse les couvertures pour changer l'ordre, et « Ranger tout seul » ne touche pas à ces cases.
+
 ## Les deux modes du Van 3D
 
 - **Aménager** : on glisse les meubles dans le van, on règle les étagères et les mesures, et on voit le nombre maximal de livres. Un encadré vert, orange ou rouge dit si tout va bien.
