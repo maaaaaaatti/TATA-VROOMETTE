@@ -33,7 +33,7 @@ bloc:{n:'Objet sur mesure',s:[50,50,50],kg:10,c:'#e9b13b',b:(o,b)=>b(o.w,o.h,o.d
 /* ---------- Plan et rangement : voir rangement.js ---------- */
 const{ZONES,cote,basey,zone,entre,MODES,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,calc,rayonPour,ranger,places,absents,attribuer,etals}=TV_RANGEMENT(T,{get S(){return S}});
 const garde=k=>{try{return localStorage.getItem(k)}catch(e){return null}},retiens=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let S,V={},cur=1,sel=null,tab='',kase=null,hist=[],hi=-1,RG={par:{},sec:{},van:{},ext:{}},portes={},ouv=0,U={door:1,rear:0,body:1,dim:1,ext:1,zone:'van',mode:garde('tv-mode'),q:'',livre:null};
+let S,V={},cur=1,sel=null,tab='',kase=null,hist=[],hi=-1,RG={par:{},sec:{},tout:{}},portes={},ouv=0,U={door:1,rear:0,body:1,dim:1,ext:1,zone:'van',mode:garde('tv-mode'),q:'',livre:null};
 const ang=s=>s*S.v.oa*Math.PI/180*ouv,clair=c=>TV.encre(c)!='#fff';
 
 /* ---------- Bilan ---------- */
@@ -261,7 +261,7 @@ const sect=(id,t,s,c)=>`<details class="sect" id="${id}"><summary>${t}${s?`<smal
 const lieux=(a,b)=>b?`${n0(a)} dans le van, ${n0(b)} dehors`:'dans le van',byTxt=b=>Object.entries(b).map(([k,n])=>`${n0(n)} ${{poche:'poches',gf:'grands formats',bd:'BD'}[k]}`).join(', ');
 function hero(){const B=S.items.filter(o=>o.t=='biblio'),C=e=>B.filter(o=>(o.zo=='ext')==e).map(o=>calc(o)),D=C(false),E=C(true),N=D.reduce((a,c)=>a+c.N,0),M=E.reduce((a,c)=>a+c.N,0),by={};for(const c of[...D,...E])for(const k in c.by)by[k]=(by[k]||0)+c.by[k];
  if(!reel())return`<p><b class="big">${n0(N+M)}</b> livres possibles</p><small>${B.length?`${lieux(N,M)[0].toUpperCase()+lieux(N,M).slice(1)}. ${byTxt(by)}.`:'Ajoute une bibliothèque pour commencer.'}</small>`;
- const z=RG.van,x=RG.ext,t=z.tot+x.tot?(z.cm+x.cm)/(z.tot+x.tot):0,po=z.ok+x.ok,sp=z.q+x.q-po;return`<p><b class="big">${n0(po)}</b> ${po>1?'livres':'livre'} sur les étagères</p><div class="m" role="img" aria-label="Rempli à ${n0(t*100)} %"><i style="width:${Math.min(100,t*100)}%"></i></div><small>${lieux(z.ok,x.ok)[0].toUpperCase()+lieux(z.ok,x.ok).slice(1)}. Rempli à ${n0(t*100)} %.</small>${sp?`<a class="bandeau" href="rayons.html">${ico('attention')}<span>${pl(sp,'livre')} sans place</span>${ico('droite')}</a>`:''}`}
+ const z=RG.tout,t=z.tot?z.cm/z.tot:0,po=z.ok,sp=z.q-po,d=lieux(po-z.dehors,z.dehors);return`<p><b class="big">${n0(po)}</b> ${po>1?'livres':'livre'} sur les étagères</p><div class="m" role="img" aria-label="Rempli à ${n0(t*100)} %"><i style="width:${Math.min(100,t*100)}%"></i></div><small>${d[0].toUpperCase()+d.slice(1)}. Rempli à ${n0(t*100)} %.</small>${sp?`<a class="bandeau" href="rayons.html">${ico('attention')}<span>${pl(sp,'livre')} sans place</span>${ico('droite')}</a>`:''}`}
 /* Contrôle : vert, orange ou rouge, une phrase, quoi faire */
 function controle(){const b=bilan(),v=S.v,A=[...b.al].sort((a,b)=>b.g-a.g),g=A[0]?.g||0,m=(l,a,w,bad)=>`<div class="two"><span>${l}</span><b>${a}</b></div><div class="m${bad?' bad':''}"><i style="width:${Math.min(100,w*100)}%"></i></div>`;
  const alerte=a=>`<li><p><b>${esc(a.t)}</b>${esc(a.f)}</p>${a.a?`<button type="button" data-a="${a.a}" data-v="${a.id}">${a.b}</button>`:a.id?`<button type="button" data-a="sel" data-v="${a.id}">Voir</button>`:''}</li>`;

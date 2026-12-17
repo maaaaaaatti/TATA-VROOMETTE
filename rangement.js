@@ -2,7 +2,7 @@
    Utilisé par les deux pages : T = catalogue des meubles, E.S = plan ouvert. */
 const TV_RANGEMENT=(T,E)=>{
 'use strict';
-let RG={libre:{van:0,ext:0,encore:0,by:{}},par:{},sec:{},van:{reste:[]},ext:{reste:[]}};
+let RG={libre:{encore:0},par:{},sec:{},tout:{reste:[]}};
 const MODES={poche:'Tout poche',gf:'Tout grand format',bd:'Tout BD',mixte:'Mixte'};
 /* ---------- Zones : dans le van, dehors, ou accroché à une porte arrière ---------- */
 const SOL=-68,ZONES={van:'Dans le van',ext:'Dehors',pg:'Sur la porte arrière, côté conducteur',pd:'Sur la porte arrière, côté passager'};
@@ -53,16 +53,17 @@ function calc(o,noArch){
 /* ---------- Rayons : quels livres du stock vont dans quelles cases ---------- */
 const RANG={bd:0,gf:1,poche:2},CRIT={g:'Genre',st:'Style',ed:"Maison d'édition",f:'Format',et:'État'};
 const va=(s,b)=>(!s.g.length||s.g.includes(b.l.genre||CLASSER))&&(!s.ed.length||s.ed.includes(b.l.editeur))&&(!s.f.length||s.f.includes(b.l.format))&&(!s.et.length||s.et.includes(b.et))&&(!s.st.length||(b.l.styles||[]).some(x=>s.st.includes(x)));
-/* Exemplaires en stock dans le van ou dehors, triés par format puis par auteur */
 /* Rayon d'un livre : celui choisi à la main, sinon le premier dont les critères conviennent, sinon un rayon sans critère, qui prend le reste */
 const precis=s=>s.g.length||s.st.length||s.ed.length||s.f.length||s.et.length,rayonPour=(b,L=E.S.sec)=>L.find(s=>s.li?.includes(b.l.id))||L.find(s=>precis(s)&&va(s,b))||L.find(s=>!precis(s));
 /* Présentoir de face : étages et places par étage (même dessin que la 3D) */
 const etals=o=>({k:Math.max(1,Math.floor(o.h/34)),m:Math.max(1,Math.floor(o.w/19))});
-/* Le présentoir met en avant des livres pris n'importe où : on enlève un exemplaire des étagères du même endroit s'il y en a, sinon de l'autre */
-function prises(){const R=[new Map,new Map],D=new Map;for(const s of TV.stock.values())if(s.quantite>0){if(!D.has(s.livre_id))D.set(s.livre_id,[0,0]);D.get(s.livre_id)[+(s.lieu!='van')]+=s.quantite}
- for(const o of E.S.items)if(o.t=='present'){const{k,m}=etals(o),z=+(o.zo=='ext');for(const id of(o.av||[]).slice(0,k*m)){const d=id&&D.get(id),t=d&&(d[z]?z:1-z);if(!d||!d[t])continue;d[t]--;R[t].set(id,(R[t].get(id)||0)+1)}}return R}
-function lots(ext){const X=prises()[+ext],R=[];for(const s of TV.stock.values()){if(!(s.quantite>0)||(s.lieu!='van')!=ext)continue;const l=TV.livres.get(s.livre_id);if(!l||l.type=='produit')continue;const pris=Math.min(X.get(l.id)||0,s.quantite),q=s.quantite-pris;if(pris)X.set(l.id,X.get(l.id)-pris);if(!q)continue;const b={l,et:s.etat=='neuf'?'neuf':'occ',q,r:q,...TV.mesures(l)};b.s=rayonPour(b)?.id||0;R.push(b)}return R.sort((a,b)=>RANG[a.l.format]-RANG[b.l.format]||a.l.cle.localeCompare(b.l.cle))}
-const libs=ext=>E.S.items.filter(o=>o.t=='biblio'&&(o.zo=='ext')==ext);
+/* Un seul stock, sans lieu : c'est l'étagère qui dit où est un livre. Le présentoir prend un exemplaire de chaque livre mis en avant */
+function prises(){const R=new Map,D=new Map;for(const s of TV.stock.values())if(s.quantite>0)D.set(s.livre_id,(D.get(s.livre_id)||0)+s.quantite);
+ for(const o of E.S.items)if(o.t=='present'){const{k,m}=etals(o);for(const id of(o.av||[]).slice(0,k*m))if(id&&(R.get(id)||0)<(D.get(id)||0))R.set(id,(R.get(id)||0)+1)}return R}
+/* Exemplaires à ranger, triés par format puis par auteur */
+function lots(){const X=prises(),R=[];for(const s of TV.stock.values()){if(!(s.quantite>0))continue;const l=TV.livres.get(s.livre_id);if(!l||l.type=='produit')continue;const pris=Math.min(X.get(l.id)||0,s.quantite),q=s.quantite-pris;if(pris)X.set(l.id,X.get(l.id)-pris);if(!q)continue;const b={l,et:s.etat=='neuf'?'neuf':'occ',q,r:q,...TV.mesures(l)};b.s=rayonPour(b)?.id||0;R.push(b)}return R.sort((a,b)=>RANG[a.l.format]-RANG[b.l.format]||a.l.cle.localeCompare(b.l.cle))}
+/* Bibliothèques, dans l'ordre où elles se remplissent : celles du van et des portes, puis celles posées dehors */
+const dehors=o=>+(o.zo=='ext'),libs=()=>E.S.items.filter(o=>o.t=='biblio').sort((a,b)=>dehors(a)-dehors(b));
 /* Pose dans une case les livres qui y tiennent vraiment ; renvoie le nombre posé */
 function verser(c,q,ok){const prof=(c.o.d-.5)/c.rows+.2;let n=0;for(const g of c.sg)for(const b of q){if(!b.r||!ok(b)||b.h>c.h-.3||b.w>prof)continue;const m=Math.min(b.r,Math.floor((g.x1-g.x)/b.e+1e-6));if(m<1)break;c.mis.push({b,n:m,x:g.x,z:g.z});g.x+=m*b.e;b.r-=m;n+=m}return n}
 /* ---------- Présentation : réglée case par case (o.fa = {"ligne-colonne":[livres]}), avec n'importe quels livres, quel que soit leur rayon.
@@ -79,32 +80,32 @@ function deFace(k,L,id){const B=L.filter(b=>b.l.id==id&&b.r),b0=B[0];if(!b0||b0.
 function montrer(C,L){const vus=new Set;for(const k of C)if(k.face)for(const id of k.o.fa[cleCase(k)])if(!vus.has(id)&&deFace(k,L,id))vus.add(id)}
 /* Combien de livres une case peut encore recevoir : au format demandé par le rayon s'il tient, sinon à celui de la ligne */
 function possible(k,s){if(k.face){const t=trous(k);return{f:t[0]?.f||'poche',n:t.length}}const f=!s||!s.f.length||s.f.includes(k.k)?k.k:['bd','gf','poche'].find(f=>s.f.includes(f)&&F(f).h<=k.h-.3&&F(f).w<=(k.o.d-.5)/k.rows+.2)||k.k;return F(f).e?{f,n:k.sg.reduce((a,g)=>a+Math.max(0,Math.floor((g.x1-g.x)/F(f).e+1e-6)),0)}:{f:k.k,n:0}}
-const vierge=()=>({van:0,ext:0,encore:0,by:{}}),compte=(c,k,n,ext)=>{c[ext?'ext':'van']+=n;if(n)c.by[k]=(c.by[k]||0)+n};
-function ranger(){RG={libre:vierge(),par:{},sec:{},van:{q:0,ok:0,sans:0,kg:0,cm:0,tot:0,reste:[]},ext:{q:0,ok:0,sans:0,kg:0,cm:0,tot:0,reste:[]}};for(const s of E.S.sec)RG.sec[s.id]={q:0,ok:0,cm:0,n:0,reste:[],cap:vierge()};
- for(const ext of[false,true]){const z=RG[ext?'ext':'van'],L=lots(ext),C=[];for(const o of libs(ext)){const c=calc(o);RG.par[o.id]={N:0,kg:0,cases:c.cases};C.push(...[...c.cases].sort((a,b)=>a.b-b.b||b.i-a.i))}
-  for(const k of C){for(const g of k.face?k.f0:k.sg)z.tot+=g.x1-g.x;const p=possible(k,rayon(k.s));k.max=p.n;compte(k.s?RG.sec[k.s].cap:RG.libre,p.f,p.n,ext)}
-  // Les livres sans rayon (0) vont dans les cases libres : en phase live, tout le stock se voit
-  const manque=(b,c,s)=>({id:b.l.id,t:b.l.titre,n:b.r,ext,s,p:!C.length?(ext?'aucune bibliothèque dehors':'aucune bibliothèque dans le van'):!c.length?(s?C.some(k=>k.s==s)?'plus de place de face':'aucune case pour ce rayon':'aucune case libre'):!c.some(k=>b.h<=k.h-.3&&b.w<=(k.o.d-.5)/k.rows+.2)?'trop grand pour ces étagères':s&&C.some(k=>k.s==s&&k.face)?'plus de place de face':'plus de place'});
-  for(const b of L){z.q+=b.q;if(!b.s)z.sans+=b.q}
-  montrer(C,L);
-  for(const id of[...E.S.sec.map(s=>s.id),0]){const q=L.filter(b=>b.s==id),T=C.filter(k=>k.s==id),c=T.filter(k=>!k.face),R=RG.sec[id];for(const k of c)verser(k,q,b=>b.l.format==k.k);for(const k of c)verser(k,q,()=>1);if(R)R.n+=T.length;
-   for(const b of q){if(R){R.q+=b.q;R.ok+=b.q-b.r;R.cm+=b.q*b.e}if(b.r)(R||z).reste.push(manque(b,c,id))}}
-  for(const k of C){k.vid=k.face?trous(k):[];k.encore=possible(k,rayon(k.s)).n;(k.s?RG.sec[k.s].cap:RG.libre).encore+=k.encore}
-  for(const k of C)for(const m of k.mis){const P=RG.par[k.o.id];P.N+=m.n;P.kg+=m.n*m.b.kg;z.ok+=m.n;z.kg+=m.n*m.b.kg;z.cm+=m.face?m.av?0:m.w+JEU:m.n*m.b.e}}
+function ranger(){const z={q:0,ok:0,dehors:0,kg:0,cm:0,tot:0,reste:[]},L=lots(),C=[];RG={libre:{encore:0},par:{},sec:{},tout:z};for(const s of E.S.sec)RG.sec[s.id]={q:0,ok:0,cm:0,n:0,reste:[],cap:{encore:0}};
+ for(const o of libs()){const c=calc(o);RG.par[o.id]={N:0,kg:0,cases:c.cases};C.push(...[...c.cases].sort((a,b)=>a.b-b.b||b.i-a.i))}
+ for(const k of C){for(const g of k.face?k.f0:k.sg)z.tot+=g.x1-g.x;k.max=possible(k,rayon(k.s)).n}
+ // Les livres sans rayon (0) vont dans les cases libres : en phase live, tout le stock se voit
+ const manque=(b,c,s)=>({id:b.l.id,t:b.l.titre,n:b.r,s,p:!C.length?'aucune bibliothèque':!c.length?(s?C.some(k=>k.s==s)?'plus de place de face':'aucune case pour ce rayon':'aucune case libre'):!c.some(k=>b.h<=k.h-.3&&b.w<=(k.o.d-.5)/k.rows+.2)?'trop grand pour ces étagères':s&&C.some(k=>k.s==s&&k.face)?'plus de place de face':'plus de place'});
+ for(const b of L)z.q+=b.q;
+ montrer(C,L);
+ for(const id of[...E.S.sec.map(s=>s.id),0]){const q=L.filter(b=>b.s==id),T=C.filter(k=>k.s==id),c=T.filter(k=>!k.face),R=RG.sec[id];for(const k of c)verser(k,q,b=>b.l.format==k.k);for(const k of c)verser(k,q,()=>1);if(R)R.n+=T.length;
+  for(const b of q){if(R){R.q+=b.q;R.ok+=b.q-b.r;R.cm+=b.q*b.e}if(b.r)(R||z).reste.push(manque(b,c,id))}}
+ for(const k of C){k.vid=k.face?trous(k):[];k.encore=possible(k,rayon(k.s)).n;(k.s?RG.sec[k.s].cap:RG.libre).encore+=k.encore}
+ for(const k of C)for(const m of k.mis){const P=RG.par[k.o.id];P.N+=m.n;P.kg+=m.n*m.b.kg;z.ok+=m.n;if(dehors(k.o))z.dehors+=m.n;z.kg+=m.n*m.b.kg;z.cm+=m.face?m.av?0:m.w+JEU:m.n*m.b.e}
  return RG}
 /* Où est un livre : bibliothèque, ligne (depuis le bas), colonne et place (depuis la gauche), rangée */
 function places(){const M=new Map;for(const o of E.S.items)for(const k of RG.par[o.id]?.cases||[]){const n={},Z=[...new Set(k.sg.map(g=>g.z))].sort((a,b)=>b-a);
   for(const m of[...k.mis].sort((a,b)=>b.z-a.z||a.x-b.x)){const de=m.face?m.num:(n[m.z]||0)+1;n[m.z]=m.face?de:de+m.n-1;const id=m.b.l.id;if(!M.has(id))M.set(id,[]);M.get(id).push({o,k,m,n:m.n,et:m.b.et,ligne:k.i+1,lignes:o.lv.length,col:k.b+1,cols:o.b,face:!!m.face,rangee:!m.face&&k.rows>1?(m.z==Z[0]?'devant':'derrière'):'',de,a:n[m.z],rayon:rayon(m.b.s)?.n||''})}}for(const L of M.values())L.sort((a,b)=>b.face-a.face);/* de face d'abord : c'est là qu'on le voit */return M}
-const absents=id=>[...Object.values(RG.sec).flatMap(x=>x.reste),...RG.van.reste,...RG.ext.reste].filter(x=>x.id==id);
-/* Choisit des cases libres pour un rayon : d'abord les niveaux du bon format, travée par travée */
+const absents=id=>[...Object.values(RG.sec).flatMap(x=>x.reste),...RG.tout.reste].filter(x=>x.id==id);
+/* Choisit des cases libres pour un rayon : ses cases d'abord, puis le van, puis dehors ; à chaque fois, les niveaux du bon format avant les autres, travée par travée */
 function attribuer(s,vider=1,serre=0){if(vider)for(const o of E.S.items)if(o.cs)o.cs=o.cs.map((l,i)=>l.map((n,b)=>n==s.id&&!o.fa?.[`${i}-${b}`]?0:n));
- for(const ext of[false,true]){const X=libs(ext).flatMap(o=>calc(o).cases.sort((a,b)=>a.b-b.b||b.i-a.i)),tout=lots(ext);montrer(X,tout);const L=tout.filter(b=>b.s==s.id&&b.r);if(!L.length)continue;const C=X.filter(k=>!k.face&&(!k.s||k.s==s.id));
-  for(const f of['bd','gf','poche']){const ok=b=>b.l.format==f;const A=C.filter(k=>k.s),bon=k=>k.k==f,non=k=>k.k!=f,B=C.filter(k=>!k.s),t=serre?[...A.filter(bon),...A.filter(non),...B.filter(bon),...B.filter(non)]:[...C.filter(bon),...A.filter(non),...B.filter(non)];for(const k of t){if(!L.some(b=>b.r&&ok(b)))break;if(verser(k,L,ok)&&!k.s){k.s=s.id;k.o.cs[k.i][k.b]=s.id}}}}}
+ const X=libs().flatMap(o=>calc(o).cases.sort((a,b)=>a.b-b.b||b.i-a.i)),tout=lots();montrer(X,tout);const L=tout.filter(b=>b.s==s.id&&b.r),C=X.filter(k=>!k.face&&(!k.s||k.s==s.id));
+ for(const f of['bd','gf','poche']){const ok=b=>b.l.format==f,ordre=k=>{const non=k.k!=f;return k.s?serre?+non:non*2:dehors(k.o)?4+non:serre?2+non:non?3:1},t=C.map(k=>[ordre(k),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  for(const k of t){if(!L.some(b=>b.r&&ok(b)))break;if(verser(k,L,ok)&&!k.s){k.s=s.id;k.o.cs[k.i][k.b]=s.id}}}}
 /* Replace tout, sauf les cases en présentation ; s'il manque des cases, un rayon mélange ses formats dans une même case */
-function toutRanger(){const essai=serre=>{for(const o of E.S.items)if(o.cs)o.cs=o.cs.map((l,i)=>l.map((n,b)=>o.fa?.[`${i}-${b}`]?n:0));for(const s of E.S.sec)attribuer(s,0,serre);ranger();return RG.van.ok+RG.ext.ok},a=essai(0);if(a<RG.van.q+RG.ext.q&&essai(1)<=a)essai(0);return RG}
+function toutRanger(){const essai=serre=>{for(const o of E.S.items)if(o.cs)o.cs=o.cs.map((l,i)=>l.map((n,b)=>o.fa?.[`${i}-${b}`]?n:0));for(const s of E.S.sec)attribuer(s,0,serre);ranger();return RG.tout.ok},a=essai(0);if(a<RG.tout.q&&essai(1)<=a)essai(0);return RG}
 /* Refait les niveaux (BD en bas, poches en haut) d'après la longueur réelle des livres. Un meuble qui a une case en présentation garde ses lignes */
-function adapter(){for(const ext of[false,true]){const L=lots(ext),R={bd:0,gf:0,poche:0},O=libs(ext);montrer(O.flatMap(o=>calc(o).cases),L);for(const b of L)R[b.l.format]+=b.r*b.e*1.1;if(!L.length)continue;
+function adapter(){const L=lots(),R={bd:0,gf:0,poche:0},O=libs();montrer(O.flatMap(o=>calc(o).cases),L);for(const b of L)R[b.l.format]+=b.r*b.e*1.1;if(!L.length)return;
  for(const o of O.filter(o=>!Object.keys(o.fa||{}).length)){const cap=k=>rangs(o,F(k))*(o.w-(o.b+1)*o.e),l=[];for(;;){const k=['bd','gf','poche'].filter(k=>R[k]>0&&cap(k)>0&&need(o,[...l,k])<=o.h+.01).sort((a,b)=>R[b]-R[a])[0];if(!k)break;l.push(k);R[k]-=cap(k)}
-  if(!l.length)continue;while(l.length<20&&need(o,[...l,'poche'])<=o.h+.01)l.push('poche');o.lv=l.sort((a,b)=>RANG[a]-RANG[b]);o.m='perso';fit(o)}}}
+  if(!l.length)continue;while(l.length<20&&need(o,[...l,'poche'])<=o.h+.01)l.push('poche');o.lv=l.sort((a,b)=>RANG[a]-RANG[b]);o.m='perso';fit(o)}}
 return{SOL,ZONES,cote,basey,zone,entre,MODES,PAL,FORM,ETA,CLASSER,textes,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,rangs,calc,RANG,CRIT,va,precis,rayonPour,lots,etals,libs,ranger,places,absents,tient,cleCase,attribuer,toutRanger,adapter};
 };

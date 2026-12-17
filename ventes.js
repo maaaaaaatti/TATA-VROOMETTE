@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const{sb,$,esc,n0,euro,pl,motif,dire,rate,pop,haut,vide,ico,ht,cents,remise}=TV;TV.tete('ventes');
-const ETATS={neuf:'Neuf',tres_bon:'Occasion, très bon état',bon:'Occasion, bon état',correct:'Occasion, état correct'},LIEUX={van:'Dans le van',exterieur:'Dehors'};
+const ETATS={neuf:'Neuf',tres_bon:'Occasion, très bon état',bon:'Occasion, bon état',correct:'Occasion, état correct'};
 const PER={jour:'Jour',semaine:'Semaine',mois:'Mois',annee:'Année',dates:'Dates'},PAR={heure:'Par heure',jour:'Par jour',semaine:'Par semaine',mois:'Par mois'},POSSIBLE={jour:['heure'],semaine:['jour'],mois:['jour','semaine'],annee:['semaine','mois']};
 const lu=k=>{try{return localStorage.getItem('tv-'+k)}catch(e){return null}},garde=(k,v)=>{try{localStorage.setItem('tv-'+k,v)}catch(e){}};
 let V=null,livres=new Map,erreur='',per='mois',rec=0,par=lu('par')||'semaine',q='',du='',au='',nomDates='',vus=60;
@@ -52,8 +52,8 @@ const ecran=h=>{dv.innerHTML=h;if(!dv.open)dv.showModal()},retour=`<button type=
 const appel=async(fn,arg,ok)=>{const{data,error}=await sb.rpc(fn,arg);if(error||!data)return rate(error||'Cette vente a déjà changé. Ferme et réessaie.');dv.close();dire(ok);charger()};
 function vente(id){if(id)cv=V.find(v=>v.id==id);if(!cv)return;ecran(`${haut(esc(cv.l.titre),'dv-t')}<p>Vendu le ${fr(cv.j,{day:'numeric',month:'long'})}${cv.prix_vente==null?', sans prix':`, ${euro(cv.prix_vente)}`}.</p><div class="lignes"><button type="button" data-a="prix">${ico('crayon')}${cv.prix_vente==null?'Ajouter le prix':'Changer le prix'}</button><button type="button" data-a="annuler">${ico('retour')}Annuler la vente</button></div>`)}
 
-function exporter(){const h=(c,l)=>c==null?null:Math.round(ht(c,l.tva))/100,e=c=>c==null?null:c/100,L=choisies();TV.telecharger('ventes','Ventes',[['Date',13,2],['Heure',9],['Titre',44],['Auteurs',28],["Maison d'édition",24],['ISBN',17],['État',25],['Lieu',16],['Quantité',10],['Prix TTC',13,1],['Total TTC',13,1],['Total HT',13,1],['Achat TTC',13,1],['Marge HT',13,1],['Statut',12]],
- L.map(v=>[TV.jourExcel(v.d),v.d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),v.l.titre,v.l.auteurs,v.l.editeur,v.l.isbn,ETATS[v.etat]||v.etat,LIEUX[v.lieu]||v.lieu,v.n,e(v.prix_vente),v.prix_vente==null?null:v.prix_vente*v.n/100,v.prix_vente==null?null:h(v.prix_vente*v.n,v.l),e(v.prix_achat),v.prix_vente==null||v.prix_achat==null?null:h((v.prix_vente-v.prix_achat)*v.n,v.l),v.annulee_le?'Annulée':'']));dire(`${pl(L.length,'vente')} dans le tableur.`)}
+function exporter(){const h=(c,l)=>c==null?null:Math.round(ht(c,l.tva))/100,e=c=>c==null?null:c/100,L=choisies();TV.telecharger('ventes','Ventes',[['Date',13,2],['Heure',9],['Titre',44],['Auteurs',28],["Maison d'édition",24],['ISBN',17],['État',25],['Quantité',10],['Prix TTC',13,1],['Total TTC',13,1],['Total HT',13,1],['Achat TTC',13,1],['Marge HT',13,1],['Statut',12]],
+ L.map(v=>[TV.jourExcel(v.d),v.d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),v.l.titre,v.l.auteurs,v.l.editeur,v.l.isbn,ETATS[v.etat]||v.etat,v.n,e(v.prix_vente),v.prix_vente==null?null:v.prix_vente*v.n/100,v.prix_vente==null?null:h(v.prix_vente*v.n,v.l),e(v.prix_achat),v.prix_vente==null||v.prix_achat==null?null:h((v.prix_vente-v.prix_achat)*v.n,v.l),v.annulee_le?'Annulée':'']));dire(`${pl(L.length,'vente')} dans le tableur.`)}
 
 const choisir=(a,b,n)=>{per='dates';rec=0;du=a;au=b;nomDates=n;vus=60;peindre()};
 const RAPIDES=()=>{const t=auj(),l=lundi(t),[a,m]=t.split('-').map(Number);return[['7 derniers jours',plusJ(t,-6),t],['30 derniers jours',plusJ(t,-29),t],['Semaine dernière',plusJ(l,-7),plusJ(l,-1)],['Mois dernier',iso(new Date(a,m-2,1)),iso(new Date(a,m-1,0))],['Depuis le début','','']]};

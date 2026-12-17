@@ -20,5 +20,8 @@ async function recu(id){if(!id)return lire();if(occupe||attente.length)return;co
 TV.on('vans',recu);TV.on('livres',()=>pret&&calculer());lire();
 /* Premier rayon qui accepte ce livre */
 const rayonDe=(l,etat='neuf')=>l.type=='produit'||!S?null:RA.rayonPour({l,et:etat=='neuf'?'neuf':'occ'})||null;
-return{RA,V,modifier,rayonDe,lire,get S(){return S},get RG(){return RG},get ou(){return ou},get pret(){return pret},get ref(){return ref},set ref(i){ref=+i;try{localStorage.setItem('tv-van',i)}catch(e){}calculer()}};
+/* Place d'un livre, en mots ; et tous les meubles où il est, présentoirs compris */
+const dire=p=>`${p.o.n}, ${p.ligne}${p.ligne==1?'re':'e'} ligne en partant du bas${p.cols>1?`, colonne ${p.col}`:''}${p.face?', de face':''}`;
+const places=id=>{const M=new Map;for(const o of S?.items||[])if(o.av?.includes(id))M.set(o.id+'p',{o,n:1,t:`${o.n}, mis en avant`});for(const p of ou.get(id)||[]){const t=dire(p),k=o=>o.n+=p.n;M.has(t)?k(M.get(t)):M.set(t,{o:p.o,n:p.n,t})}return[...M.values()]};
+return{RA,V,modifier,rayonDe,dire,places,lire,get S(){return S},get RG(){return RG},get ou(){return ou},get pret(){return pret},get ref(){return ref},set ref(i){ref=+i;try{localStorage.setItem('tv-van',i)}catch(e){}calculer()}};
 })();

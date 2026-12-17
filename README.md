@@ -7,7 +7,7 @@ Le site du van-librairie : aménager le van en 3D, référencer les livres et su
 - **Van 3D** (`van.html`) : aménager les 10 vans partagés, dedans, dehors et sur les portes arrière.
 - **Ventes** (`ventes.html`) : historique et totaux par jour, semaine, mois ou année (équipe seulement).
 
-Il n'y a qu'un stock. Chaque livre a un emplacement, dans le van ou dehors, qui se change d'un bouton sur sa fiche.
+Il n'y a qu'un stock, sans lieu à régler : c'est l'étagère où un livre est rangé qui dit où il est, dans le van, sur une porte ou dehors. Un rayon remplit d'abord ses cases du van, puis celles de dehors. (La colonne `lieu` de la base n'est plus utilisée ; elle vaut toujours `van`.)
 
 Tout le monde peut consulter. Seul le compte d'équipe peut modifier.
 
