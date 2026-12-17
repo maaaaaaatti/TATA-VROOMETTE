@@ -112,6 +112,12 @@
   --s9:calc(40px*var(--space-scale));
   --s10:calc(60px*var(--space-scale));
 
+  /* ---------- Used books: prices suggested when buying back, in % ---------- */
+  --used-very-good:60;  /* sale price, % of the new price */
+  --used-good:50;
+  --used-fair:35;
+  --used-buy:30;        /* price paid to the seller, % of the sale price */
+
   /* ---------- Sizes ---------- */
   --h-small:44px;      /* smallest touch target */
   --h-control:50px;    /* buttons and fields */
