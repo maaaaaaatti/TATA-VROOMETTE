@@ -80,9 +80,6 @@ function vitrine(ext){let n=0;for(const[id,q]of exposes(ext)){let d=0;for(const 
 function places(){const M=new Map;for(const o of E.S.items)for(const k of RG.par[o.id]?.cases||[]){const n={},Z=[...new Set(k.sg.map(g=>g.z))].sort((a,b)=>b-a);
   for(const m of[...k.mis].sort((a,b)=>b.z-a.z||a.x-b.x)){const de=(n[m.z]||0)+1;n[m.z]=de+m.n-1;const id=m.b.l.id;if(!M.has(id))M.set(id,[]);M.get(id).push({o,k,m,n:m.n,et:m.b.et,ligne:k.i+1,lignes:o.lv.length,col:k.b+1,cols:o.b,rangee:k.rows>1?(m.z==Z[0]?'devant':'derrière'):'',de,a:n[m.z],rayon:rayon(k.s)?.n||''})}}return M}
 const absents=id=>[...Object.values(RG.sec).flatMap(x=>x.reste),...RG.van.reste,...RG.ext.reste].filter(x=>x.id==id);
-const court=p=>`${p.o.n}, ligne ${p.ligne}${p.cols>1?', colonne '+p.col:''}`;
-/* Détail d'un emplacement, en liste terme / valeur */
-const detail=p=>[['Étagère',`${p.o.n} (${ZONES[zone(p.o)].toLowerCase()})`],['Ligne',`${p.ligne} sur ${p.lignes}, en partant du bas`],['Colonne',p.cols>1?`${p.col} sur ${p.cols}, en partant de la gauche`:'une seule'],...(p.rangee?[['Rangée',p.rangee=='devant'?'devant':'derrière la première rangée']]:[]),['Place',`${p.de==p.a?`${p.de}${p.de==1?'er':'e'} livre`:`du ${p.de}${p.de==1?'er':'e'} au ${p.a}e livre`} en partant de la gauche`],...(p.rayon?[['Rayon',p.rayon]]:[]),['Exemplaires',`${p.n}, ${p.et=='neuf'?'neuf':'occasion'}`]];
 /* Choisit des cases libres pour un rayon : d'abord les niveaux du bon format, travée par travée */
 function attribuer(s,vider=1,serre=0){if(vider)for(const o of E.S.items)if(o.cs)o.cs=o.cs.map(l=>l.map(n=>n==s.id?0:n));
  for(const ext of[false,true]){const L=lots(ext).filter(b=>b.s==s.id);if(!L.length)continue;const C=libs(ext).flatMap(o=>calc(o).cases.sort((a,b)=>a.b-b.b||b.i-a.i)).filter(k=>!k.s||k.s==s.id);
@@ -93,5 +90,5 @@ function toutRanger(){const essai=serre=>{for(const o of E.S.items)if(o.cs)o.cs=
 function adapter(){for(const ext of[false,true]){const L=lots(ext),R={bd:0,gf:0,poche:0};for(const b of L)R[b.l.format]+=b.q*b.e*1.1;if(!L.length)continue;
  for(const o of libs(ext)){const cap=k=>rangs(o,F(k))*(o.w-(o.b+1)*o.e),l=[];for(;;){const k=['bd','gf','poche'].filter(k=>R[k]>0&&cap(k)>0&&need(o,[...l,k])<=o.h+.01).sort((a,b)=>R[b]-R[a])[0];if(!k)break;l.push(k);R[k]-=cap(k)}
   if(!l.length)continue;while(l.length<20&&need(o,[...l,'poche'])<=o.h+.01)l.push('poche');o.lv=l.sort((a,b)=>RANG[a]-RANG[b]);o.m='perso';fit(o)}}}
-return{SOL,ZONES,cote,basey,zone,entre,MODES,PAL,FORM,ETA,CLASSER,textes,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,rangs,calc,RANG,CRIT,va,rayonPour,lots,etals,exposes,vitrine,libs,ranger,places,absents,court,detail,attribuer,toutRanger,adapter};
+return{SOL,ZONES,cote,basey,zone,entre,MODES,PAL,FORM,ETA,CLASSER,textes,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,rangs,calc,RANG,CRIT,va,rayonPour,lots,etals,exposes,vitrine,libs,ranger,places,absents,attribuer,toutRanger,adapter};
 };

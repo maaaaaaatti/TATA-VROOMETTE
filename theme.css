@@ -4,15 +4,12 @@
    light-dark(a, b): a = light mode, b = dark mode.
    ============================================================ */
 
-/* ---------- Font files ---------- */
-@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(polices/barlow-400.woff2) format("woff2")}
-@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(polices/barlow-500.woff2) format("woff2")}
-@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(polices/barlow-600.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(polices/barlow-condensed-600.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+/* ---------- Font ---------- */
+@font-face{font-family:"Schibsted Grotesk";font-weight:400 900;font-display:swap;src:url(polices/schibsted-grotesk.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Schibsted Grotesk";font-weight:400 900;font-display:swap;src:url(polices/schibsted-grotesk-ext.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF,U+20A0-20AB,U+20AD-20C0}
 
 :root{
-  color-scheme:light dark;
+  color-scheme:light;
 
   /* ---------- Four master dials (1 = today) ---------- */
   --text-scale:1;      /* all text sizes */
@@ -21,84 +18,83 @@
   --line-scale:1;      /* all border thicknesses */
 
   /* ---------- Colours: base palette ---------- */
-  --sky:light-dark(#86c7e1,#113442);     /* blue band at the top of pages */
-  --bg:light-dark(#fff,#0c1d25);         /* page */
-  --ink:light-dark(#10242c,#eaf4f7);     /* text */
-  --mut:light-dark(#465b64,#a9c0c9);     /* secondary text */
-  --line:light-dark(#cddbe0,#2a4753);    /* separators */
-  --edge:light-dark(#6c848e,#7d98a4);    /* outlines of buttons and fields */
-  --soft:light-dark(#e6f3f8,#173440);    /* tinted panels, hover */
-  --acc:light-dark(#c43519,#ff8066);     /* main action */
-  --on:light-dark(#fff,#220a04);         /* text on the main action */
-  --ok:light-dark(#17633d,#86dcae);      /* success */
+  --bg:light-dark(#f7f7f5,#161614);      /* page */
+  --card:light-dark(#ffffff,#20201d);    /* lists, windows, fields */
+  --ink:light-dark(#1c1c1a,#f3f3ee);     /* text */
+  --mut:light-dark(#5f5f5a,#b0b0a8);     /* secondary text */
+  --line:light-dark(#e6e6e1,#363631);    /* separators, button outlines */
+  --edge:light-dark(#91918a,#85857d);    /* outline of fields */
+  --soft:light-dark(#eeeeea,#2c2c28);    /* tinted areas, hover */
+  --acc:light-dark(#1c1c1a,#f3f3ee);     /* main action */
+  --on:light-dark(#ffffff,#1c1c1a);      /* text on the main action */
+
+  /* ---------- Colours: meaning ---------- */
+  --chosen-bg:light-dark(#e3ede6,#2a3b30);   --chosen-ink:light-dark(#1f3b2b,#d3ead9);   --chosen-edge:light-dark(#5c8a6e,#7fae90);
+  --ok:light-dark(#2b6a48,#93cfaa);          --ok-bg:light-dark(#e3ede6,#2a3b30);
+  --warn:light-dark(#7d5200,#f0c877);        --warn-bg:light-dark(#faf0da,#3d331c);
+  --alert:light-dark(#a8391f,#ff9c85);       --alert-bg:light-dark(#fae9e4,#42261f);
+  --focus:light-dark(#3f7a5a,#93cfaa);       /* keyboard outline */
 
   /* ---------- Colours: where they are used ---------- */
-  --hero-bg:var(--sky);
-  --hero-ink:var(--ink);
   --header-bg:var(--bg);
-  --nav-on-bg:var(--ink);       --nav-on-ink:var(--bg);       /* current page in the menu */
-  --button-bg:var(--bg);        --button-ink:var(--ink);      --button-edge:var(--edge);
-  --selected-bg:var(--ink);     --selected-ink:var(--bg);     /* chosen option, active tab */
-  --field-bg:var(--bg);         --field-edge:var(--edge);
-  --window-bg:var(--bg);
-  --backdrop:rgba(4,20,28,.6);                                /* veil behind windows */
-  --toast-bg:var(--ink);        --toast-ink:var(--bg);        /* message at the bottom */
+  --nav-on-bg:var(--soft);      --nav-on-ink:var(--ink);      /* current page in the menu */
+  --button-bg:var(--card);      --button-ink:var(--ink);      --button-edge:var(--line);
+  --field-bg:var(--card);       --field-edge:var(--edge);
+  --switch-on:light-dark(#ffffff,#47473f);   /* chosen part of a segmented control */
+  --window-bg:var(--card);
+  --backdrop:light-dark(rgba(28,28,26,.34),rgba(0,0,0,.6));   /* veil behind windows */
+  --toast-bg:light-dark(#1c1c1a,#f3f3ee); --toast-ink:light-dark(#ffffff,#1c1c1a);
   --row-hover:var(--soft);
-  --alert:var(--acc);                                         /* warnings, errors */
-  --focus:var(--acc);                                         /* keyboard outline */
-  --number:var(--acc);                                        /* big number on the van page */
-  --cover-bg:light-dark(#f7f8f8,#22323a);                     /* book without a cover */
+  --cover-bg:light-dark(#efefeb,#2c2c28);                     /* book without a cover */
+  --sky:light-dark(#eceeea,#1c1e1b);                          /* behind the 3D van */
 
   /* ---------- Colours: shelves ---------- */
-  --plank:#c99f69;              /* shelf under the covers, Stock page */
   --wood:#dcb988;               /* new furniture */
   --wood-shade:#4a3621;         /* inside of the shelves */
-  --on-light:#10242c;           /* text on wood and light colours */
+  --on-light:#1c1c1a;           /* text on wood and light colours */
   --on-dark:#fff;               /* text on dark colours */
-  --label-3d:#c43519;           /* red labels in the 3D view */
+  --label-3d:#a8391f;           /* red labels in the 3D view */
   /* colours offered, in order, to new sections */
   --sections:#1f6f8b #c8412f #e9b13b #2f7d6b #7a4fa0 #dd7c4b #3f5fae #b03a6b #567518 #8a5a2b #0b7a7a #e08ab8;
 
   /* ---------- Typography ---------- */
-  --font-text:Barlow,system-ui,sans-serif;
-  --font-title:"Barlow Condensed",Barlow,sans-serif;
+  --font-text:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-title:var(--font-text);
   --w-text:400; --w-medium:500; --w-strong:600; --w-title:700;
-  --leading-text:1.45; --leading-title:1.05;
+  --leading-text:1.45; --leading-title:1.12;
   --title-case:none;            /* uppercase, capitalize… */
-  --title-spacing:normal;       /* letter spacing of titles */
+  --title-spacing:-.022em;      /* letter spacing of titles */
   --t-tiny:calc(11px*var(--text-scale));
   --t-xs:calc(13px*var(--text-scale));
-  --t-sm:calc(14px*var(--text-scale));
-  --t-label:calc(16px*var(--text-scale));
-  --t-note:calc(17px*var(--text-scale));
-  --t-text:calc(18px*var(--text-scale));
-  --t-strong:calc(20px*var(--text-scale));
-  --t-h3:calc(25px*var(--text-scale));
-  --t-h2s:calc(30px*var(--text-scale));
-  --t-h2:calc(34px*var(--text-scale));
-  --t-figure:calc(42px*var(--text-scale));
-  --t-huge:calc(60px*var(--text-scale));
-  --t-h1:clamp(40px*var(--text-scale),5vw,60px*var(--text-scale));
+  --t-sm:calc(15px*var(--text-scale));
+  --t-label:calc(15px*var(--text-scale));
+  --t-note:calc(16px*var(--text-scale));
+  --t-text:calc(17px*var(--text-scale));
+  --t-strong:calc(18px*var(--text-scale));
+  --t-h3:calc(20px*var(--text-scale));
+  --t-h2:calc(27px*var(--text-scale));
+  --t-figure:calc(38px*var(--text-scale));
+  --t-h1:clamp(30px*var(--text-scale),3.6vw,42px*var(--text-scale));
 
   /* ---------- Corners ---------- */
-  --r-control:calc(8px*var(--round));    /* buttons, fields, rows */
-  --r-hero:calc(10px*var(--round));      /* search bar and its buttons */
-  --r-panel:calc(12px*var(--round));     /* filter panel */
-  --r-window:calc(14px*var(--round));    /* windows */
-  --r-tag:calc(5px*var(--round));        /* small labels */
-  --r-cover:calc(2px*var(--round));      /* book covers */
-  --r-shelf:calc(3px*var(--round));      /* furniture */
-  --r-side:0px;                          /* book panel on the right */
+  --corner:squircle;                     /* squircle, round, bevel… */
+  --r-control:calc(25px*var(--round));   /* buttons and fields */
+  --r-panel:calc(25px*var(--round));     /* cards, lists, sections */
+  --r-window:calc(25px*var(--round));    /* windows */
+  --r-side:calc(25px*var(--round));      /* book panel on the right */
+  --r-inner:calc(18px*var(--round));     /* things inside a card */
+  --r-tag:calc(10px*var(--round));       /* small labels */
+  --r-cover:calc(5px*var(--round));      /* book covers */
+  --r-shelf:calc(8px*var(--round));      /* furniture */
 
   /* ---------- Lines, shadows, motion ---------- */
   --b:calc(1px*var(--line-scale));
-  --b-strong:calc(2px*var(--line-scale));
   --b-focus:3px;
   --shadow-control:none;
   --shadow-panel:none;
-  --shadow-window:none;
-  --shadow-toast:none;
-  --speed:0s;                            /* e.g. .15s for soft transitions */
+  --shadow-raised:0 1px 3px light-dark(rgba(28,28,26,.14),rgba(0,0,0,.5));
+  --shadow-window:0 24px 70px light-dark(rgba(28,28,26,.2),rgba(0,0,0,.6));
+  --speed:.16s;
   --ease:ease-out;
 
   /* ---------- Spacing ---------- */
@@ -107,26 +103,27 @@
   --s3:calc(8px*var(--space-scale));
   --s4:calc(10px*var(--space-scale));
   --s5:calc(12px*var(--space-scale));
-  --s6:calc(14px*var(--space-scale));
-  --s7:calc(18px*var(--space-scale));
-  --s8:calc(24px*var(--space-scale));
-  --s9:calc(30px*var(--space-scale));
-  --s10:calc(44px*var(--space-scale));
+  --s6:calc(16px*var(--space-scale));
+  --s7:calc(20px*var(--space-scale));
+  --s8:calc(28px*var(--space-scale));
+  --s9:calc(40px*var(--space-scale));
+  --s10:calc(60px*var(--space-scale));
 
   /* ---------- Sizes ---------- */
   --h-small:44px;      /* smallest touch target */
-  --h-control:48px;    /* buttons */
-  --h-field:50px;      /* fields */
-  --h-main:56px;       /* main action */
-  --h-hero:64px;       /* search bar */
-  --h-row:84px;        /* line of the stock */
-  --h-choice:68px;     /* big choices in windows */
-  --icon:1.35em; --icon-line:1.9;
-  --cover-w:64px;      /* cover column in lists */
-  --page:1280px;       /* widest content */
+  --h-control:50px;    /* buttons and fields */
+  --h-main:58px;       /* main action, search bar */
+  --icon:22px; --icon-line:1.8;
+  --cover-w:52px;      /* cover column in lists */
+  --page:1120px;       /* widest content */
   --pad:24px;          /* page margins */
-  --window:560px;      /* window width */
-  --side:660px;        /* book panel width */
-  --panel-3d:404px;    /* panel beside the 3D van */
+  --window:520px;      /* window width */
+  --side:560px;        /* book panel width */
+  --panel-3d:400px;    /* panel beside the 3D van */
+  --nav-phone:68px;    /* bottom menu on phones */
 }
-@media(max-width:640px){:root{--pad:14px}}
+/* Light by default; dark or automatic from the account button */
+:root[data-theme=sombre]{color-scheme:dark}:root[data-theme=auto]{color-scheme:light dark}
+/* Browsers without squircles: smaller round corners that look the same */
+@supports not (corner-shape:squircle){:root{--round:.62}}
+@media(max-width:700px){:root{--pad:16px;--cover-w:48px}}

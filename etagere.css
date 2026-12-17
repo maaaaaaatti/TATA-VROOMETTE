@@ -1,0 +1,12 @@
+/* Bibliothèque vue de face (Rayons et Van 3D) */
+.meuble{position:relative;flex:none;background:var(--bois);border-radius:var(--r-shelf);box-shadow:inset 0 0 0 1px #0002;user-select:none;-webkit-user-select:none}
+.case{position:absolute;display:block;min-height:0;padding:0;border:0;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--bois) 62%,var(--wood-shade));container-type:inline-size;text-align:left;transition:filter var(--speed),opacity var(--speed)}.case:active{transform:none}
+.case.r,button.case.r:hover{background:color-mix(in srgb,var(--c) 45%,var(--wood-shade))}button.case:hover{background:color-mix(in srgb,var(--bois) 62%,var(--wood-shade));filter:brightness(1.12)}
+.dos{position:absolute;bottom:20px;background:repeating-linear-gradient(90deg,#0005 0 1px,#fff3 1px 2px,transparent 2px calc(var(--e) - 1px),#0002 calc(var(--e) - 1px) var(--e)),var(--d);pointer-events:none;corner-shape:round;border-radius:1px 1px 0 0}
+.dos.ici{z-index:1;background:#fff;box-shadow:0 0 0 3px var(--on-light)}
+.etiq{position:absolute;inset:auto 0 0;height:20px;display:flex;justify-content:space-between;gap:var(--s2);padding:0 var(--s3);font-size:var(--t-xs);font-weight:var(--w-strong);line-height:20px;background:color-mix(in srgb,var(--bois) 70%,#fff);color:var(--on-light);white-space:nowrap;pointer-events:none}
+.r .etiq{background:var(--c);color:var(--t)}.etiq b{overflow:hidden;text-overflow:ellipsis}
+@container (max-width:58px){.etiq b{display:none}}@container (max-width:26px){.etiq{font-size:0}}
+.cherche .case:not(.trouve){opacity:.35}.cherche .case:not(.trouve) .etiq{visibility:hidden}.case.trouve{box-shadow:0 0 0 3px #fff;z-index:1}
+/* Étiquette posée juste au-dessus du livre cherché */
+.bulle{position:absolute;z-index:3;translate:-50% -8px;max-width:220px;padding:var(--s2) var(--s5);border-radius:var(--r-tag);background:var(--on-light);color:var(--on-dark);font-size:var(--t-sm);font-weight:var(--w-strong);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 0 0 2px #fff}

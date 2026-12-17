@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rayons, MAMA VROOMETTE</title>
-<link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="theme.css?v=11"><link rel="stylesheet" href="commun.css?v=11"><link rel="stylesheet" href="livres.css?v=11"><link rel="stylesheet" href="rayons.css?v=11">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tv-apparence')||'clair'}catch(e){}</script>
+<link rel="preload" href="polices/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css?v=20"><link rel="stylesheet" href="commun.css?v=20"><link rel="stylesheet" href="livres.css?v=20"><link rel="stylesheet" href="etagere.css?v=20"><link rel="stylesheet" href="rayons.css?v=20">
 </head><body>
 <header class="tete"></header>
-<main id="contenu">
-<section class="ciel"><div class="cadre haut"><h1>Rayons</h1><p id="bilan"></p>
- <label for="q">Trouver un livre<input id="q" type="search" autocomplete="off" spellcheck="false"></label><label for="ref">Van<select id="ref"></select></label></div></section>
-<div id="palette" role="toolbar" aria-label="Rayons"></div>
-<div class="cadre" id="plan"></div></main>
+<main id="contenu" class="atelier"><h1 class="saut">Rayons</h1>
+ <div id="haut-r"><label for="ref"><span class="saut">Van</span><select id="ref"></select></label><label for="q"><span class="saut">Trouver un livre dans les rayons</span><input id="q" type="search" placeholder="Trouver un livre" autocomplete="off" spellcheck="false"></label></div>
+ <div id="palette" role="group" aria-label="Rayons"></div>
+ <div id="plan"></div></main>
+<div id="pinceau" role="status"></div>
 <dialog id="dia" aria-labelledby="di-t"></dialog>
-<script src="lib/supabase.js"></script><script src="commun.js?v=11"></script><script src="rangement.js?v=11"></script><script src="plans.js?v=11"></script><script src="rayons.js?v=11"></script>
+<script src="lib/supabase.js"></script><script src="commun.js?v=20"></script><script src="rangement.js?v=20"></script><script src="plans.js?v=20"></script><script src="etagere.js?v=20"></script><script src="rayons.js?v=20"></script>
 </body></html>

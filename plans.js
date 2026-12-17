@@ -13,7 +13,7 @@ function appliquer(fn){fn(S,RA);S.items.forEach(o=>RA.fit(o));reporter(V.get(ref
 async function envoyer(){if(occupe||!attente.length)return;occupe=true;TV.emettre('enregistre','…');
  try{for(let essai=0;attente.length&&essai<6;essai++){const n=attente.length,v=V.get(ref),{data,error}=await sb.from('vans').update({nom:v.nom,plan:v.plan}).eq('id',v.id).eq('version',v.version).select('version,modifie_le');if(error)throw error;
   if(data.length){Object.assign(v,data[0]);attente.splice(0,n);essai=0}else{const r=await sb.from('vans').select('*').eq('id',v.id).single();if(r.error)throw r.error;V.set(v.id,r.data);calculer();for(const f of attente)appliquer(f)}}
-  TV.emettre('enregistre','ok')}catch(e){TV.emettre('enregistre','erreur');TV.dire(TV.motif(e));setTimeout(()=>{occupe=false;envoyer()},5000);return}occupe=false}
+  TV.emettre('enregistre','ok')}catch(e){TV.emettre('enregistre','erreur');TV.rate(e);setTimeout(()=>{occupe=false;envoyer()},5000);return}occupe=false}
 const modifier=fn=>TV.exiger(()=>{appliquer(fn);attente.push(fn);envoyer()});
 async function lire(){const{data,error}=await sb.from('vans').select('*').order('id');if(error)return;for(const v of data)if(!attente.length||v.id!=ref)V.set(v.id,v);if(!V.get(ref))ref=1;pret=true;calculer()}
 async function recu(id){if(!id)return lire();if(occupe||attente.length)return;const{data:r}=await sb.from('vans').select('*').eq('id',id).maybeSingle();if(r&&!(r.version<=V.get(id)?.version)&&!attente.length){V.set(id,r);if(id==ref)calculer()}}

@@ -27,31 +27,45 @@ const motif=e=>{const m=String(e?.message||e||'');return /fetch|network|load fai
 
 const GENRES=['Architecture','Arts','BD','Biographies','Cinéma et spectacles','Critique littéraire','Cuisine et vie pratique','Droit','Économie','Éducation','Ésotérisme','Essais et récits','Généralités','Histoire','Informatique','Jeunesse','Langues','Littérature','Manga','Musique','Nature et jardin','Philosophie','Photographie','Poésie','Policier','Politique','Presse et médias','Psychologie','Religions','Roman','Santé','Science-fiction et fantasy','Sciences','Sciences sociales','Sports et jeux','Techniques','Théâtre','Voyages et géographie'];
 
-/* ---------- Messages ---------- */
-let mt;
-function dire(texte,bouton,fn){
- let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status')}
- t.textContent='';($('dialog[open]')||document.body).append(t);
- requestAnimationFrame(()=>{t.textContent=texte;if(bouton){const b=document.createElement('button');b.type='button';b.textContent=bouton;b.onclick=()=>{t.remove();fn()};t.append(b)}});
- clearTimeout(mt);mt=setTimeout(()=>t.remove(),bouton?9000:5000)}
+/* ---------- Messages : réussite ou erreur, avec « Annuler » qui reste le temps de le lire ---------- */
+let mt;const $$=q=>[...document.querySelectorAll(q)];
+function dire(texte,bouton,fn,erreur){
+ $('#toast')?.remove();const t=document.createElement('div');t.id='toast';t.setAttribute('role',erreur?'alert':'status');if(erreur)t.className='rate';
+ ($$('dialog[open]').at(-1)||document.body).append(t);
+ requestAnimationFrame(()=>{t.innerHTML=ico(erreur?'attention':'coche')+'<span></span>';t.children[1].textContent=texte;if(bouton){const b=document.createElement('button');b.type='button';b.textContent=bouton;b.onclick=()=>{t.remove();fn()};t.append(b)}});
+ const fin=ms=>{clearTimeout(mt);mt=setTimeout(()=>t.remove(),ms)};fin(bouton?15000:erreur?10000:5000);t.onpointerenter=()=>clearTimeout(mt);t.onpointerleave=()=>fin(4000)}
+const rate=e=>dire(typeof e=='string'?e:motif(e),null,null,1);
+/* Fait réagir le nombre ou la ligne qui vient de changer */
+const signale=e=>{if(!e)return;e.classList.remove('bouge');void e.offsetWidth;e.classList.add('bouge')};
+/* Petit menu sous un bouton */
+let popB,popT=0;
+function pop(b,html){if(popB==b&&Date.now()-popT<300)return;let d=$('#pop');if(!d){d=document.createElement('div');d.id='pop';d.popover='auto';d.addEventListener('toggle',e=>{if(e.newState=='closed'){popT=Date.now();b.setAttribute?.('aria-expanded',false)}});d.addEventListener('click',e=>{if(e.target.closest('button:not([data-garde])'))d.hidePopover()})}
+ d.setAttribute('role','group');d.setAttribute('aria-label',b.getAttribute('aria-label')||b.textContent.trim());(b.closest('dialog,main,header')||document.body).append(d);d.innerHTML=html;popB=b;d.showPopover();const r=b.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;d.style.left=Math.max(12,Math.min(r.right-w,innerWidth-w-12))+'px';d.style.top=(r.bottom+h+10>innerHeight&&r.top-h-8>0?r.top-h-8:Math.min(r.bottom+8,Math.max(8,innerHeight-h-8)))+'px'}
+/* Haut d'une fenêtre : titre et croix */
+const haut=(t,id,x='')=>`<div class="wh">${x}<h2 id="${id}">${t}</h2><button type="button" class="rond doux" data-ferme aria-label="Fermer">${ico('croix')}</button></div>`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-ferme]'))e.target.closest('dialog')?.close()});
+/* Rien à montrer : toujours un dessin, une phrase et un bouton */
+const DESSINS={livres:'<path d="M14 84h104"/><rect class="v" x="26" y="32" width="18" height="52" rx="3"/><rect x="48" y="22" width="14" height="62" rx="3"/><path class="v" d="M70 37l16-5 15 48-16 4z"/>',cherche:'<circle class="v" cx="58" cy="44" r="27"/><path d="M78 64l22 22M46 40h24M46 50h15"/>',cadenas:'<rect class="v" x="40" y="42" width="52" height="42" rx="11"/><path d="M50 42V30a16 16 0 0 1 32 0v12M66 58v10"/>',caisse:'<path d="M14 84h104"/><rect class="v" x="28" y="52" width="76" height="32" rx="8"/><path d="M38 52V22h56v30M50 34h32M50 43h18M58 68h16"/>',etagere:'<rect class="v" x="24" y="16" width="84" height="68" rx="7"/><path d="M24 50h84M38 50V30M46 50V26M54 50V32M80 84V62M88 84V66M96 84V60"/>'};
+const vide=(d,t,p,b='')=>`<div class="vide"><svg class="dessin" viewBox="0 0 132 100" aria-hidden="true">${DESSINS[d]}</svg><h2>${t}</h2>${p?`<p>${p}</p>`:''}${b?`<div class="actions">${b}</div>`:''}</div>`;
 
 /* ---------- Événements entre les fichiers ---------- */
 const ecoute={},on=(e,f)=>(ecoute[e]||=[]).push(f),emettre=(e,x)=>(ecoute[e]||[]).forEach(f=>f(x));
 
 /* ---------- Session : un compte d'équipe, partagé (se déconnecter ne touche que cet appareil) ---------- */
 let equipe=false,apres=null;
-function compte(){const c=$('.tete .compte');if(c)c.innerHTML=equipe?'<button type="button" id="sortir" aria-label="Se déconnecter">Se déconnecter</button>':'<button type="button" id="entrer">Se connecter</button>'}
+const apparence=()=>document.documentElement.dataset.theme||'clair';
+function compte(){const c=$('.tete .compte');if(c)c.innerHTML=`<button type="button" class="rond nu-b" id="profil" data-equipe="${equipe}" aria-haspopup="true" aria-label="${equipe?'Compte et affichage':'Affichage'}">${ico(equipe?'profil':'reglage')}</button>${equipe?'':'<button type="button" class="pri" id="entrer">Se connecter</button>'}`}
+function menuCompte(b){pop(b,`${equipe?'<p><b>Équipe connectée</b></p>':''}<div class="seg" role="group" aria-label="Affichage">${[['clair','Clair'],['sombre','Sombre'],['auto','Auto']].map(([k,t])=>`<button type="button" data-garde data-theme-v="${k}" aria-pressed="${apparence()==k}">${t}</button>`).join('')}</div>${equipe?`<button type="button" id="sortir">${ico('sortir')}Se déconnecter</button>`:''}`)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-theme-v]');if(t){document.documentElement.dataset.theme=t.dataset.themeV;try{localStorage.setItem('tv-apparence',t.dataset.themeV)}catch(x){}for(const b of $$('[data-theme-v]'))b.setAttribute('aria-pressed',b==t);emettre('theme')}if(e.target.closest('#sortir'))sb.auth.signOut({scope:'local'})});
 async function verifier(s){let ok=false;if(s){const{data,error}=await sb.rpc('est_equipe');if(error&&!error.code){setTimeout(async()=>verifier((await sb.auth.getSession()).data.session),4000);return}ok=data===true}
  if(ok===equipe)return;equipe=ok;compte();if(ok)chargerPrive();else prive.clear();emettre('session',ok);const f=apres;apres=null;if(ok&&f)f()}
 sb.auth.onAuthStateChange((e,s)=>{if(e!='TOKEN_REFRESHED')setTimeout(verifier,0,s)});
 function connexion(fn){apres=fn||null;let d=$('#dconnexion');
  if(!d){d=document.createElement('dialog');d.id='dconnexion';d.setAttribute('aria-labelledby','dco-t');
-  d.innerHTML=`<form><h2 id="dco-t">Se connecter</h2><p>Le compte d'équipe permet de modifier les vans et le stock. Sans lui, tout reste consultable.</p>
-<label for="dco-m" style="margin-top:var(--s6)">Adresse e-mail<input id="dco-m" type="email" autocomplete="username" required></label>
-<label for="dco-p" style="margin-top:var(--s5)">Mot de passe<input id="dco-p" type="password" autocomplete="current-password" required></label>
-<label class="ck" for="dco-v"><input id="dco-v" type="checkbox">Afficher le mot de passe</label>
-<p class="alerte" id="dco-e" role="alert"></p><div class="actions"><button class="pri">Se connecter</button><button type="button" id="dco-x">Annuler</button></div></form>`;
-  document.body.append(d);$('#dco-v').onchange=e=>$('#dco-p').type=e.target.checked?'text':'password';$('#dco-x').onclick=()=>d.close();d.onclose=()=>{$('#dco-p').value=''};
+  d.innerHTML=`<form>${haut('Se connecter','dco-t')}<div class="pile"><label for="dco-m">Adresse e-mail<input id="dco-m" type="email" autocomplete="username" required></label>
+<div class="secret"><label for="dco-p">Mot de passe<input id="dco-p" type="password" autocomplete="current-password" required></label><button type="button" class="rond nu-b" id="dco-v" aria-label="Afficher le mot de passe" aria-pressed="false">${ico('oeil')}</button></div>
+<p class="alerte" id="dco-e" role="alert"></p><button class="pri grand">Se connecter</button></div></form>`;fermable(d);
+  document.body.append(d);$('#dco-v').onclick=()=>{const v=$('#dco-p').type=='password';$('#dco-p').type=v?'text':'password';$('#dco-v').setAttribute('aria-pressed',v)};d.onclose=()=>{$('#dco-p').value=''};
   $('form',d).onsubmit=async e=>{e.preventDefault();const b=$('.pri',d),err=$('#dco-e');b.disabled=true;err.textContent='';
    const{error}=await sb.auth.signInWithPassword({email:$('#dco-m').value.trim(),password:$('#dco-p').value});
    if(error)err.textContent=/invalid login/i.test(error.message)?'Adresse ou mot de passe incorrect.':/not confirmed/i.test(error.message)?"Ce compte n'est pas confirmé dans Supabase.":motif(error);
@@ -59,11 +73,11 @@ function connexion(fn){apres=fn||null;let d=$('#dconnexion');
    b.disabled=false}}
  d.showModal()}
 const exiger=fn=>equipe?fn():connexion(fn);
-const ICO={stock:'<path d="M4 4h4v16H4zM8 6h4v14H8zM13.2 6.6l3.8-1 3.6 13.6-3.8 1z"/>',rayons:'<path d="M3 4h18v16H3zM3 12h18M10 4v8M15 12v8"/>',van:'<path d="M2 6h12l4 5 4 1v5h-3M2 6v11h2M9 17h5M14 6v6h5"/><circle cx="6.5" cy="17.5" r="2.2"/><circle cx="16.5" cy="17.5" r="2.2"/>',ventes:'<path d="M5 3h14v18l-2.4-1.6L14.3 21 12 19.4 9.7 21 7.4 19.4 5 21zM9 8h6M9 12h6"/>',plus:'<path d="M12 5v14M5 12h14"/>',scan:'<path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M10.5 8v8M13.5 8v8M17 8v8"/>',filtre:'<path d="M3 6h18M6 12h12M10 18h4"/>',outils:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',gomme:'<path d="M8 20h12M4.5 14.500l9-9 6 6L12 19H8z"/>',retour:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10"/>',etoile:'<path d="M12 3.500l2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.900L3.5 9.700l5.9-.8z"/>'};
+const ICO={stock:'<path d="M4 4h4v16H4zM8 6h4v14H8zM13.2 6.6l3.8-1 3.6 13.6-3.8 1z"/>',rayons:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18M10 4v8M15 12v8"/>',van:'<path d="M2 17V7a1 1 0 0 1 1-1h11l4 5 3 1a1 1 0 0 1 1 1v4h-3M2 17h2M9 17h5M14 6v5h4"/><circle cx="6.5" cy="17.5" r="2.2"/><circle cx="16.5" cy="17.5" r="2.2"/>',ventes:'<path d="M4 20h16M7 20v-7M12 20V5M17 20v-11"/>',plus:'<path d="M12 5v14M5 12h14"/>',moins:'<path d="M5 12h14"/>',scan:'<path d="M3 8V5a1 1 0 0 1 1-1h3M17 4h3a1 1 0 0 1 1 1v3M21 16v3a1 1 0 0 1-1 1h-3M7 20H4a1 1 0 0 1-1-1v-3M7 8v8M10.5 8v8M13.5 8v8M17 8v8"/>',filtre:'<path d="M3 6h18M6 12h12M10 18h4"/>',trier:'<path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/>',outils:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',gomme:'<path d="M8 20h12M4.5 14.500l9-9 6 6L12 19H8z"/>',retour:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10"/>',refaire:'<path d="M15 7l5 5-5 5M20 12H9a5 5 0 0 0 0 10"/>',etoile:'<path d="M12 3.500l2.6 5.4 5.9.8-4.3 4.1 1 5.900L12 16.900l-5.2 2.8 1-5.900L3.5 9.700l5.9-.8z"/>',croix:'<path d="M6 6l12 12M18 6L6 18"/>',coche:'<path d="M5 12.500l4.5 4.500L19 7.5"/>',attention:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.500M12 16.300v.2"/>',profil:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',reglage:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',sortir:'<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/>',oeil:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',livre:'<path d="M5 4.500A1.5 1.5 0 0 1 6.5 3H19v15H6.500A1.5 1.5 0 0 0 5 19.5 1.5 1.5 0 0 0 6.5 21H19M5 4.500v15M9 8h6"/>',tag:'<path d="M3.5 12.500V4.500a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.3"/>',photo:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',gauche:'<path d="M15 5l-7 7 7 7"/>',droite:'<path d="M9 5l7 7-7 7"/>',liste:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',grille:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',corbeille:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',crayon:'<path d="M4 20l1-4L16.5 4.500a1.5 1.5 0 0 1 2 0l1 1a1.5 1.5 0 0 1 0 2L8 19z"/>',baguette:'<path d="M4 20L15 9M13 4v3M11.5 5.500h3M19 8v3M17.5 9.500h3M19 15v3M17.5 16.500h3"/>',tableur:'<path d="M12 3v11M8 10l4 4 4-4M4 17v3h16v-3"/>',tourner:'<path d="M20 12a8 8 0 1 1-2.5-5.800M20 3v4h-4"/>',copier:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',regle:'<path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/>'};
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
 function tete(page){const h=$('.tete'),a=(p,u,t)=>`<a href="${u}"${p==page?' aria-current="page"':''}>${ico(p)}<span>${t}</span></a>`;
  h.innerHTML=`<a class="saut" href="#contenu">Aller au contenu</a><a class="marque" href="./">MAMA VROOMETTE</a><nav aria-label="Pages">${a('stock','./','Stock')}${a('rayons','rayons.html','Rayons')}${a('van','van.html','Van 3D')}${a('ventes','ventes.html','Ventes')}</nav><div class="compte"></div>`;
- compte();h.addEventListener('click',e=>{if(e.target.id=='entrer')connexion();if(e.target.id=='sortir')sb.auth.signOut({scope:'local'})})}
+ compte();h.addEventListener('click',e=>{if(e.target.closest('#entrer'))connexion();const p=e.target.closest('#profil');if(p)menuCompte(p)})}
 /* Une fenêtre se ferme d'un clic à côté, mais jamais quand on sélectionne du texte en débordant */
 function fermable(d){let hors=false;const dehors=e=>{const r=d.getBoundingClientRect();return e.target==d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};d.addEventListener('pointerdown',e=>hors=dehors(e));d.addEventListener('click',e=>{if(hors&&dehors(e))d.close()})}
 
@@ -73,6 +87,9 @@ const VIDES=new Set('le la les l de des du d un une et en au aux'.split(' '));
 function fautes(a,b){const n=a.length,m=Math.min(b.length,n+2);let pp,p=Array.from({length:m+1},(_,j)=>j);
  for(let i=1;i<=n;i++){const c=[i];for(let j=1;j<=m;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v}pp=p;p=c}return Math.min(...p)}
 function note(w,m){if(m==w)return 0;if(m.startsWith(w))return 1;const n=w.length;if(n>2&&m.includes(w))return 2;if(n<4||/\d/.test(w)||n<6&&w[0]!=m[0]||m.length<n-2)return 99;const f=fautes(w,m);return f<=(n>6?2:1)?2+2*f:99}
+/* Propose la bonne orthographe : « damsio » donne « Damasio » */
+function corriger(q,L){const mots=new Map;for(const l of L)for(const w of`${l.titre} ${l.auteurs||''}`.split(/[^\p{L}\p{N}]+/u))if(w&&!mots.has(norm(w)))mots.set(norm(w),w);let change=0;
+ const R=q.trim().split(/\s+/).map(w=>{const n=norm(w);if(!n||VIDES.has(n)||[...mots.keys()].some(m=>m.startsWith(n)))return w;let b=99,r=w;for(const[m,o]of mots){const v=note(n,m);if(v<b){b=v;r=o}}if(b<99)change=1;return r});return change?R.join(' '):null}
 /* Renvoie les livres trouvés, du plus proche au plus éloigné ; approx dit qu'il n'y a rien d'exact */
 function trouver(q,L,livre=x=>x){const T=norm(q).split(' ').filter(Boolean),U=T.filter(w=>!VIDES.has(w)),M=U.length?U:T;if(!M.length)return{L:[...L],approx:false,vide:true};
  const memo=M.map(()=>new Map),colle=M.join(''),R=[];
@@ -83,7 +100,7 @@ function trouver(q,L,livre=x=>x){const T=norm(q).split(' ').filter(Boolean),U=T.
 /* ---------- Nouvelle version du site : un onglet resté ouvert garde l'ancienne, on le signale ---------- */
 const version=t=>+(t.match(/commun\.js\?v=(\d+)/)?.[1]||0),ici=version(document.documentElement.innerHTML);let vu=0;
 async function nouvelleVersion(){if(document.hidden||$('#maj')||Date.now()-vu<60000)return;vu=Date.now();try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok||version(await r.text())<=ici)return;
- const d=document.createElement('div');d.id='maj';d.setAttribute('role','status');d.innerHTML='Nouvelle version du site <button type="button">Mettre à jour</button>';d.querySelector('button').onclick=async()=>{await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};$('.tete').after(d)}catch(e){}}
+ const d=document.createElement('div');d.id='maj';d.setAttribute('role','status');d.innerHTML='Nouvelle version du site <button type="button" class="pri">Mettre à jour</button>';d.querySelector('button').onclick=async()=>{await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};$('.tete').after(d)}catch(e){}}
 document.addEventListener('visibilitychange',nouvelleVersion);setInterval(nouvelleVersion,180000);
 
 /* ---------- Livres et stock, gardés à jour en direct ---------- */
@@ -94,7 +111,7 @@ const mesures=l=>{if(l.type=='produit')return{h:20,w:16,e:1,kg:.2};const s=STD[l
 const preparer=l=>{const a=(l.auteurs||'').split(',')[0].trim().split(/\s+/);l.cle=norm(a[a.length-1])+' '+norm(l.titre);l.txt=norm([l.titre,l.auteurs,l.editeur,l.collection,l.genre,(l.styles||[]).join(' '),l.isbn].join(' '));l.mots=[...new Set(l.txt.split(' '))];l.colle=norm(l.titre).split(' ').filter(w=>!VIDES.has(w)).join('');return l};
 /* Couverture : celle rangée chez nous, sinon Open Library, sinon le titre. Jamais la BnF : 1 Mo par image, et elle bloque */
 const bonne={},sources=l=>[l.couverture,l.isbn?`https://covers.openlibrary.org/b/isbn/${l.isbn}-M.jpg?default=false`:''].filter(Boolean);
-function couv(l,lm,hm,k){const m=mesures(l),e=k||Math.min(lm/m.w,hm/m.h),S=sources(l),i=bonne[S[0]]??0;return`<span class="couv" style="width:${Math.round(m.w*e)}px;height:${Math.round(m.h*e)}px"><span aria-hidden="true">${esc(l.titre)}</span>${i<S.length?`<img alt="" loading="lazy" decoding="async" data-i="${i}" data-s="${esc(JSON.stringify(S))}" src="${esc(S[i])}">`:''}</span>`}
+function couv(l,lm,hm,k){if(l.type=='produit'&&!l.couverture)return`<span class="couv objet" style="width:${lm||60}px;height:${lm||60}px">${ico('tag')}</span>`;const m=mesures(l),e=k||Math.min(lm/m.w,hm/m.h),S=sources(l),i=bonne[S[0]]??0;return`<span class="couv" style="width:${Math.round(m.w*e)}px;height:${Math.round(m.h*e)}px"><span aria-hidden="true">${esc(l.titre)}</span>${i<S.length?`<img alt="" loading="lazy" decoding="async" data-i="${i}" data-s="${esc(JSON.stringify(S))}" src="${esc(S[i])}">`:''}</span>`}
 function suivante(g){const S=JSON.parse(g.dataset.s),i=+g.dataset.i+1;bonne[S[0]]=i;if(i<S.length){g.dataset.i=i;g.src=S[i]}else g.remove()}
 document.addEventListener('error',e=>{if(e.target.dataset?.s)suivante(e.target)},true);
 document.addEventListener('load',e=>{const g=e.target;if(g.dataset?.s)g.naturalWidth>20?g.classList.add('vu'):suivante(g)},true);
@@ -115,5 +132,5 @@ for(const t of['livres','stock','editeurs'])canal.on('postgres_changes',{event:'
 canal.subscribe(s=>{if(s=='SUBSCRIBED'){if(deja){charger();emettre('vans',0)}deja=true}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-etat.quand>120000){etat.quand=Date.now();charger();emettre('vans',0)}});
 
-return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,lisible,theme,ico,fermable,trouver,preparer,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,GENRES,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
+return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,lisible,theme,ico,fermable,trouver,corriger,preparer,$$,rate,signale,pop,haut,vide,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,GENRES,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
 })();
