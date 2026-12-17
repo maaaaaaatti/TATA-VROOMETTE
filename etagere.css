@@ -6,7 +6,7 @@
 .dos.ici{z-index:1;background:#fff;box-shadow:0 0 0 3px var(--on-light)}
 .etiq{position:absolute;inset:auto 0 0;height:20px;display:flex;justify-content:space-between;gap:var(--s2);padding:0 var(--s3);font-size:var(--t-xs);font-weight:var(--w-strong);line-height:20px;background:color-mix(in srgb,var(--bois) 70%,#fff);color:var(--on-light);white-space:nowrap;pointer-events:none}
 .r .etiq{background:var(--c);color:var(--t)}.etiq b{overflow:hidden;text-overflow:ellipsis}
-@container (max-width:58px){.etiq b{display:none}}@container (max-width:26px){.etiq{font-size:0}}
+.etiq i{font-style:normal}@container (max-width:95px){.etiq i{display:none}}@container (max-width:58px){.etiq b{display:none}}@container (max-width:26px){.etiq{font-size:0}}
 .cherche .case:not(.trouve){opacity:.35}.cherche .case:not(.trouve) .etiq{visibility:hidden}.case.trouve{box-shadow:0 0 0 3px #fff;z-index:1}
 /* Étiquette posée juste au-dessus du livre cherché */
 .bulle{position:absolute;z-index:3;translate:-50% -8px;max-width:220px;padding:var(--s2) var(--s5);border-radius:var(--r-tag);background:var(--on-light);color:var(--on-dark);font-size:var(--t-sm);font-weight:var(--w-strong);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 0 0 2px #fff}
