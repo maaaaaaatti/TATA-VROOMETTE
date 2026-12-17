@@ -124,12 +124,20 @@ async function sauvegarder(){const T={livres:'id',stock:'id',editeurs:'nom',vans
 const derniereSauvegarde=()=>{let d=null;try{d=localStorage.getItem('tv-sauvegarde')}catch(e){}if(!d)return'Jamais faite sur cet appareil';const j=Math.floor((Date.now()-new Date(d))/864e5);return j<1?"Faite aujourd'hui":j==1?'Faite hier':`Faite il y a ${j} jours`};
 document.addEventListener('click',async e=>{if(!e.target.closest('#sauver'))return;try{TV.dire('Sauvegarde en cours…');const r=await sauvegarder();TV.dire(`Sauvegarde téléchargée : ${pl(r.livres,'titre')} et ${pl(r.ventes,'vente')}.`)}catch(x){TV.rate(x)}});
 
+/* Mettre de côté : un prénom et une note, rien d'autre sur la personne */
+const reservationsDe=id=>[...cote.values()].filter(r=>r.livre_id==id);
+async function reserver(l,prenom,note,quantite){const r=ok(await sb.from('reservations').insert({livre_id:l.id,titre:l.titre.slice(0,400),prenom:prenom.slice(0,60),note:note?note.slice(0,300):null,quantite}).select().single());cote.set(r.id,r);emettre('plus');emettre('boutique');return r}
+async function majReservation(id,m){ok(await sb.from('reservations').update(m).eq('id',id).select().single());if(m.fini_le)cote.delete(id);else cote.set(id,{...cote.get(id),...m});emettre('plus');emettre('boutique')}
+/* Livres à commander : etat « voulu » ou « commande », ou « ignore » pour ne plus les proposer ; null l'enlève de la liste */
+async function commander(id,etat,quantite=1){if(etat){const r={livre_id:id,etat,quantite,maj_le:new Date().toISOString()};ok(await sb.from('reassort').upsert(r).select());reassort.set(id,r)}else{ok(await sb.from('reassort').delete().eq('livre_id',id).select());reassort.delete(id)}emettre('plus');emettre('boutique')}
+const etatLigne=s=>ETATS[s.etat]+(s.lieu=='depot'?`, en dépôt${depots.get(s.id)?' ('+depots.get(s.id)+')':''}`:'');
+
 /* Étiquettes à imprimer : [[ligne de stock, nombre]], gardées jusqu'à l'impression */
 const ETQ='tv-etiquettes',lireEtq=()=>{try{return new Map(JSON.parse(localStorage.getItem(ETQ)||'[]'))}catch(e){return new Map}},garderEtq=M=>{try{localStorage.setItem(ETQ,JSON.stringify([...M].filter(x=>x[1]>0)))}catch(e){}};
 const etiqueter=L=>{const M=lireEtq();for(const[i,n]of L)M.set(i,Math.min(999,n));garderEtq(M);location.href='etiquettes.html'};
 const PROVENANCES={particulier:'Un particulier',pro:'Un professionnel',don:'Un don',depot:'Dépôt-vente',autre:'Autre'};
 
-Object.assign(TV,{file:lireFile,viderFile,lireEtq,garderEtq,etiqueter,PROVENANCES,ETATS,RAISONS,corrigerStock,isbn,cle13,chiffres,codeLigne,lireCode,bip,scanner,fermerScanner,cote,reassort,depots,complement,vendre,annulerVente,auPanier,garderPanier,comptePanier,relireLignes,sauvegarder,derniereSauvegarde,absente});
+Object.assign(TV,{reservationsDe,reserver,majReservation,commander,etatLigne,file:lireFile,viderFile,lireEtq,garderEtq,etiqueter,PROVENANCES,ETATS,RAISONS,corrigerStock,isbn,cle13,chiffres,codeLigne,lireCode,bip,scanner,fermerScanner,cote,reassort,depots,complement,vendre,annulerVente,auPanier,garderPanier,comptePanier,relireLignes,sauvegarder,derniereSauvegarde,absente});
 Object.defineProperties(TV,{plus:{get:()=>plus},sondee:{get:()=>sondee},panier:{get:()=>panier,set:v=>{panier=v;garderPanier()}}});
 if(TV.equipe)complement();
 })();

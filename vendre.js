@@ -5,7 +5,7 @@ const{$,esc,n0,euro,pl,ico,haut,vide,livres,stock,cents,dire,rate,signale,ETATS}
 $('#scan').innerHTML=ico('scan')+'<span>Scanner</span>';const pt=$('#petit');TV.fermable(pt);
 const large=()=>innerWidth>700,viser=()=>{if(matchMedia('(pointer:fine)').matches&&!document.querySelector('dialog[open]'))$('#q').focus({preventScroll:true})};
 let derniere=null,occupe=false;try{derniere=JSON.parse(sessionStorage.getItem('tv-derniere'))}catch(e){}
-const etatDe=(s,l)=>l?.type=='produit'?l.genre||'Article':ETATS[s.etat]||s.etat;
+const etatDe=(s,l)=>l?.type=='produit'?l.genre||'Article':TV.etatLigne(s);
 const lignesDe=id=>[...stock.values()].filter(s=>s.livre_id==id).sort((a,b)=>(b.quantite>0)-(a.quantite>0)||(a.etat!='neuf')-(b.etat!='neuf')||(b.prix_vente||0)-(a.prix_vente||0));
 const pris=id=>TV.panier.filter(x=>x.stock==id).reduce((a,x)=>a+x.q,0);
 

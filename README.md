@@ -8,6 +8,7 @@ Le site du van-librairie : aménager le van en 3D, référencer les livres et su
 - **Racheter des livres d'occasion** (depuis « Ajouter » ou le menu « ⋯ » de Stock) : on scanne, on choisit l'état, le site propose un prix de vente et un prix d'achat, puis donne le total à payer. Les pourcentages se règlent dans `theme.css` (`--used-…`).
 - **Étiquettes** (`etiquettes.html`) : prix, état et code-barres, sur planches d'autocollants A4 ou papier ordinaire. Le code-barres désigne le livre, son état et son prix.
 - **Rachats d'occasion** (`occasion.html`) : la liste des rachats par mois, à recopier dans le registre papier. Cette liste ne remplace pas le registre officiel.
+- **Commandes, retours et dépôts** (`suivi.html`, depuis le menu « ⋯ » de Stock) : livres mis de côté pour quelqu'un (un prénom et une note, rien d'autre), livres à commander par distributeur avec la liste à copier, livres neufs à rendre, livres en dépôt et ce qui est dû à chacun.
 - **Rayons** (`rayons.html`) : les bibliothèques vues de face. On choisit un rayon et on glisse sur les cases ; on choisit aussi les livres des présentoirs, qu'ils soient rangés dans le van ou dehors. Les meubles sont sur deux lignes qui défilent de côté : à l'intérieur, puis à l'extérieur (portes arrière d'abord, meubles posés dehors ensuite). Au-dessus de chacun : son nom, sa place en mots et sur un petit plan du van.
 - **Van 3D** (`van.html`, ouvert depuis Rayons) : aménager les 10 vans partagés, dedans, dehors et sur les portes arrière.
 - **Ventes** (`ventes.html`) : historique et totaux par jour, semaine, mois ou année (équipe seulement).
@@ -53,6 +54,7 @@ La place d'un livre est calculée : par rayon, puis format, puis auteur. Son ray
 | `inventaire.html`, `inventaire.js` | L'inventaire |
 | `etiquettes.html`, `etiquettes.js`, `occasion.html`, `occasion.js`, `occasion.css` | Étiquettes et rachats d'occasion |
 | `sw.js`, `manifest.webmanifest`, `icones/` | Le site gardé dans le navigateur, et son icône. Un nouveau fichier du site doit être ajouté à la liste de `sw.js` |
+| `suivi.html`, `suivi.js` | Mis de côté, commandes, retours, dépôts |
 | `plans.js` | Lecture et modification des plans depuis Stock et Rayons |
 | `van.js`, `van.css` | Le van en 3D, les vans partagés |
 | `ventes.html`, `ventes.js` | Historique des ventes, totaux, export (équipe seulement) |
