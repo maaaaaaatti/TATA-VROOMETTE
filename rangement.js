@@ -9,7 +9,7 @@ const SOL=-68,ZONES={van:'Dans le van',ext:'Dehors',pg:'Sur la porte arrière ga
 const cote=o=>o.zo=='pg'?-1:o.zo=='pd'?1:0,basey=o=>o.zo=='ext'?SOL:0,zone=o=>o.zo||'van',entre=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- État ---------- */
-const PAL=['#1f6f8b','#c8412f','#e9b13b','#2f7d6b','#7a4fa0','#dd7c4b','#3f5fae','#b03a6b','#567518','#8a5a2b','#0b7a7a','#e08ab8'],FORM={poche:'Poche',gf:'Grand format',bd:'BD / album'},ETA={neuf:'Neuf',occ:'Occasion'},CLASSER='À classer';
+const PAL=TV.theme('sections').length?TV.theme('sections'):['#1f6f8b','#c8412f','#e9b13b','#2f7d6b','#7a4fa0','#dd7c4b','#3f5fae','#b03a6b','#567518','#8a5a2b','#0b7a7a','#e08ab8'],FORM={poche:'Poche',gf:'Grand format',bd:'BD / album'},ETA={neuf:'Neuf',occ:'Occasion'},CLASSER='À classer';
 const start=()=>({v:{L:330,W:185,T:185,H:183,dx:215,dw:100,dh:155,ax:105,al:85,aw:25,ah:28,pay:1000,wb:335,oa:120,pp:40},
  f:{poche:{n:'Poche',h:18,w:11,e:2,kg:.2},gf:{n:'Grand format',h:24,w:15.5,e:2.5,kg:.45},bd:{n:'BD / album',h:30,w:23,e:1.2,kg:.55},vide:{n:'Vide (bacs)',h:25,w:0,e:0,kg:0}},sec:[],
  items:[{id:1,t:'biblio',zo:'van',n:'Bibliothèque gauche',x:165,z:-80,y:0,w:330,d:25,h:153,r:0,c:'#dcb988',kg:0,m:'poche',b:4,e:1.8,dbl:1,bar:1,lv:[],cs:[]}]});

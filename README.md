@@ -33,6 +33,7 @@ La place d'un livre est calculée : par rayon, puis format, puis auteur. Son ray
 
 | Fichier | Rôle |
 | --- | --- |
+| `theme.css` | Toutes les couleurs, polices, tailles, arrondis et espacements, au même endroit |
 | `commun.js`, `commun.css` | Connexion, données en direct, style partagé |
 | `rayons.js`, `rayons.css` | La mise en rayon en 2D et les présentoirs |
 | `plans.js` | Lecture et modification des plans depuis Stock et Rayons |

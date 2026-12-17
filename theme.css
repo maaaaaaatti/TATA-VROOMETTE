@@ -1,0 +1,132 @@
+/* ============================================================
+   THEME: every look-and-feel setting of the site, in one place.
+   Change a value here and the whole site follows.
+   light-dark(a, b): a = light mode, b = dark mode.
+   ============================================================ */
+
+/* ---------- Font files ---------- */
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(polices/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(polices/barlow-500.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(polices/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(polices/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(polices/barlow-condensed-700.woff2) format("woff2")}
+
+:root{
+  color-scheme:light dark;
+
+  /* ---------- Four master dials (1 = today) ---------- */
+  --text-scale:1;      /* all text sizes */
+  --space-scale:1;     /* all gaps and padding */
+  --round:1;           /* all rounded corners: 0 = square, 2 = twice as round */
+  --line-scale:1;      /* all border thicknesses */
+
+  /* ---------- Colours: base palette ---------- */
+  --sky:light-dark(#86c7e1,#113442);     /* blue band at the top of pages */
+  --bg:light-dark(#fff,#0c1d25);         /* page */
+  --ink:light-dark(#10242c,#eaf4f7);     /* text */
+  --mut:light-dark(#465b64,#a9c0c9);     /* secondary text */
+  --line:light-dark(#cddbe0,#2a4753);    /* separators */
+  --edge:light-dark(#6c848e,#7d98a4);    /* outlines of buttons and fields */
+  --soft:light-dark(#e6f3f8,#173440);    /* tinted panels, hover */
+  --acc:light-dark(#c43519,#ff8066);     /* main action */
+  --on:light-dark(#fff,#220a04);         /* text on the main action */
+  --ok:light-dark(#17633d,#86dcae);      /* success */
+
+  /* ---------- Colours: where they are used ---------- */
+  --hero-bg:var(--sky);
+  --hero-ink:var(--ink);
+  --header-bg:var(--bg);
+  --nav-on-bg:var(--ink);       --nav-on-ink:var(--bg);       /* current page in the menu */
+  --button-bg:var(--bg);        --button-ink:var(--ink);      --button-edge:var(--edge);
+  --selected-bg:var(--ink);     --selected-ink:var(--bg);     /* chosen option, active tab */
+  --field-bg:var(--bg);         --field-edge:var(--edge);
+  --window-bg:var(--bg);
+  --backdrop:rgba(4,20,28,.6);                                /* veil behind windows */
+  --toast-bg:var(--ink);        --toast-ink:var(--bg);        /* message at the bottom */
+  --row-hover:var(--soft);
+  --alert:var(--acc);                                         /* warnings, errors */
+  --focus:var(--acc);                                         /* keyboard outline */
+  --number:var(--acc);                                        /* big number on the van page */
+  --cover-bg:light-dark(#f7f8f8,#22323a);                     /* book without a cover */
+
+  /* ---------- Colours: shelves ---------- */
+  --plank:#c99f69;              /* shelf under the covers, Stock page */
+  --wood:#dcb988;               /* new furniture */
+  --wood-shade:#4a3621;         /* inside of the shelves */
+  --on-light:#10242c;           /* text on wood and light colours */
+  --on-dark:#fff;               /* text on dark colours */
+  --label-3d:#c43519;           /* red labels in the 3D view */
+  /* colours offered, in order, to new sections */
+  --sections:#1f6f8b #c8412f #e9b13b #2f7d6b #7a4fa0 #dd7c4b #3f5fae #b03a6b #567518 #8a5a2b #0b7a7a #e08ab8;
+
+  /* ---------- Typography ---------- */
+  --font-text:Barlow,system-ui,sans-serif;
+  --font-title:"Barlow Condensed",Barlow,sans-serif;
+  --w-text:400; --w-medium:500; --w-strong:600; --w-title:700;
+  --leading-text:1.45; --leading-title:1.05;
+  --title-case:none;            /* uppercase, capitalize… */
+  --title-spacing:normal;       /* letter spacing of titles */
+  --t-tiny:calc(11px*var(--text-scale));
+  --t-xs:calc(13px*var(--text-scale));
+  --t-sm:calc(14px*var(--text-scale));
+  --t-label:calc(16px*var(--text-scale));
+  --t-note:calc(17px*var(--text-scale));
+  --t-text:calc(18px*var(--text-scale));
+  --t-strong:calc(20px*var(--text-scale));
+  --t-h3:calc(25px*var(--text-scale));
+  --t-h2s:calc(30px*var(--text-scale));
+  --t-h2:calc(34px*var(--text-scale));
+  --t-figure:calc(42px*var(--text-scale));
+  --t-huge:calc(60px*var(--text-scale));
+  --t-h1:clamp(40px*var(--text-scale),5vw,60px*var(--text-scale));
+
+  /* ---------- Corners ---------- */
+  --r-control:calc(8px*var(--round));    /* buttons, fields, rows */
+  --r-hero:calc(10px*var(--round));      /* search bar and its buttons */
+  --r-panel:calc(12px*var(--round));     /* filter panel */
+  --r-window:calc(14px*var(--round));    /* windows */
+  --r-tag:calc(5px*var(--round));        /* small labels */
+  --r-cover:calc(2px*var(--round));      /* book covers */
+  --r-shelf:calc(3px*var(--round));      /* furniture */
+  --r-side:0px;                          /* book panel on the right */
+
+  /* ---------- Lines, shadows, motion ---------- */
+  --b:calc(1px*var(--line-scale));
+  --b-strong:calc(2px*var(--line-scale));
+  --b-focus:3px;
+  --shadow-control:none;
+  --shadow-panel:none;
+  --shadow-window:none;
+  --shadow-toast:none;
+  --speed:0s;                            /* e.g. .15s for soft transitions */
+  --ease:ease-out;
+
+  /* ---------- Spacing ---------- */
+  --s1:calc(4px*var(--space-scale));
+  --s2:calc(6px*var(--space-scale));
+  --s3:calc(8px*var(--space-scale));
+  --s4:calc(10px*var(--space-scale));
+  --s5:calc(12px*var(--space-scale));
+  --s6:calc(14px*var(--space-scale));
+  --s7:calc(18px*var(--space-scale));
+  --s8:calc(24px*var(--space-scale));
+  --s9:calc(30px*var(--space-scale));
+  --s10:calc(44px*var(--space-scale));
+
+  /* ---------- Sizes ---------- */
+  --h-small:44px;      /* smallest touch target */
+  --h-control:48px;    /* buttons */
+  --h-field:50px;      /* fields */
+  --h-main:56px;       /* main action */
+  --h-hero:64px;       /* search bar */
+  --h-row:84px;        /* line of the stock */
+  --h-choice:68px;     /* big choices in windows */
+  --icon:1.35em; --icon-line:1.9;
+  --cover-w:64px;      /* cover column in lists */
+  --page:1280px;       /* widest content */
+  --pad:24px;          /* page margins */
+  --window:560px;      /* window width */
+  --side:660px;        /* book panel width */
+  --panel-3d:404px;    /* panel beside the 3D van */
+}
+@media(max-width:640px){:root{--pad:14px}}

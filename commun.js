@@ -17,8 +17,11 @@ const encre=c=>1.05/(lum(c)+.05)>(lum(c)+.05)/(lum('#10242c')+.05)?'#fff':'#1024
 const cents=s=>{s=String(s).replace(/[\s€]/g,'').replace(',','.');if(!s)return null;const n=Math.round(parseFloat(s)*100);return/^\d*\.?\d*$/.test(s)&&Number.isFinite(n)?n:NaN};
 /* Prix TTC en centimes ; hors taxe à 5,5 % ; prix d'achat selon la remise retenue */
 const ht=(c,tva)=>c/(1+(+(tva??5.5))/100),remise=(v,t)=>Math.round(v*(100-t)/100),taux=()=>{try{return+localStorage.getItem('tv-remise')||35}catch(e){return 35}};
+/* Couleurs d'une variable de theme.css : [claire, sombre, …] */
+const theme=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).match(/#[0-9a-f]{6}\b/gi)||[];
+const FOND=theme('soft');
 /* Couleur d'un rayon utilisable pour du texte : foncée sur fond clair, éclaircie sur fond sombre (contraste 4,5) */
-const lisible=c=>{const va=(fond,vers)=>{let k=0,x=c;const L=lum(fond);for(;k<1;k+=.06){x='#'+rvb(c).map(v=>Math.round(v+(vers-v)*k).toString(16).padStart(2,'0')).join('');const l=lum(x);if((Math.max(l,L)+.05)/(Math.min(l,L)+.05)>=4.6)break}return x};return`light-dark(${va('#e6f3f8',0)},${va('#173440',255)})`};
+const lisible=c=>{const va=(fond,vers)=>{let k=0,x=c;const L=lum(fond);for(;k<1;k+=.06){x='#'+rvb(c).map(v=>Math.round(v+(vers-v)*k).toString(16).padStart(2,'0')).join('');const l=lum(x);if((Math.max(l,L)+.05)/(Math.min(l,L)+.05)>=4.6)break}return x};return`light-dark(${va(FOND[0]||'#e6f3f8',0)},${va(FOND[1]||FOND[0]||'#173440',255)})`};
 const pl=(n,mot)=>`${n0(n)} ${n>=2||n<=-2?mot.replace(/\S+/g,m=>/[sx]$/.test(m)?m:m+'s'):mot}`;
 const motif=e=>{const m=String(e?.message||e||'');return /fetch|network|load failed|abort/i.test(m)?'La base ne répond pas. Vérifie la connexion et réessaie.':e?.code=='42501'||/row-level|Réservé|JWT/i.test(m)?"Connecte-toi avec le compte d'équipe pour modifier.":/stock_quantite/.test(m)?"Il n'y a pas assez d'exemplaires.":m||'Erreur inconnue.'};
 
@@ -44,8 +47,8 @@ sb.auth.onAuthStateChange((e,s)=>{if(e!='TOKEN_REFRESHED')setTimeout(verifier,0,
 function connexion(fn){apres=fn||null;let d=$('#dconnexion');
  if(!d){d=document.createElement('dialog');d.id='dconnexion';d.setAttribute('aria-labelledby','dco-t');
   d.innerHTML=`<form><h2 id="dco-t">Se connecter</h2><p>Le compte d'équipe permet de modifier les vans et le stock. Sans lui, tout reste consultable.</p>
-<label for="dco-m" style="margin-top:14px">Adresse e-mail<input id="dco-m" type="email" autocomplete="username" required></label>
-<label for="dco-p" style="margin-top:12px">Mot de passe<input id="dco-p" type="password" autocomplete="current-password" required></label>
+<label for="dco-m" style="margin-top:var(--s6)">Adresse e-mail<input id="dco-m" type="email" autocomplete="username" required></label>
+<label for="dco-p" style="margin-top:var(--s5)">Mot de passe<input id="dco-p" type="password" autocomplete="current-password" required></label>
 <label class="ck" for="dco-v"><input id="dco-v" type="checkbox">Afficher le mot de passe</label>
 <p class="alerte" id="dco-e" role="alert"></p><div class="actions"><button class="pri">Se connecter</button><button type="button" id="dco-x">Annuler</button></div></form>`;
   document.body.append(d);$('#dco-v').onchange=e=>$('#dco-p').type=e.target.checked?'text':'password';$('#dco-x').onclick=()=>d.close();d.onclose=()=>{$('#dco-p').value=''};
@@ -106,5 +109,5 @@ for(const t of['livres','stock','editeurs'])canal.on('postgres_changes',{event:'
 canal.subscribe(s=>{if(s=='SUBSCRIBED'){if(deja){charger();emettre('vans',0)}deja=true}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-etat.quand>120000){etat.quand=Date.now();charger();emettre('vans',0)}});
 
-return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,lisible,ico,fermable,trouver,preparer,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,GENRES,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
+return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,lisible,theme,ico,fermable,trouver,preparer,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,GENRES,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
 })();

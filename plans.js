@@ -4,7 +4,7 @@ TV.plans=(()=>{
 'use strict';
 const{sb}=TV,V=new Map,attente=[],lu=k=>{try{return localStorage.getItem('tv-'+k)}catch(e){return null}};
 let ref=+lu('van')||1,S=null,RG=null,ou=new Map,pret=false,occupe=false;
-const RA=TV_RANGEMENT({biblio:{n:'Bibliothèque',s:[120,25,150],c:'#dcb988'},present:{n:'Présentoir',s:[80,30,140],c:'#dcb988',kg:18}},{get S(){return S}});
+const RA=TV_RANGEMENT({biblio:{n:'Bibliothèque',s:[120,25,150],c:(TV.theme('wood')[0]||'#dcb988')},present:{n:'Présentoir',s:[80,30,140],c:(TV.theme('wood')[0]||'#dcb988'),kg:18}},{get S(){return S}});
 const copie=x=>JSON.parse(JSON.stringify(x));
 function calculer(){const v=V.get(ref);S=RA.clean(v?.plan);S.items.forEach(o=>RA.clamp(RA.fit(o)));RG=RA.ranger();ou=RA.places();TV.emettre('plan')}
 /* Reporte rayons, cases, niveaux et présentoirs dans le plan complet, sans toucher aux autres meubles */
