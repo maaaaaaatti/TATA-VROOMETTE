@@ -3,7 +3,7 @@
 Le site du van-librairie : aménager le van en 3D, référencer les livres et suivre le stock.
 
 - **Stock** (`index.html`, page d'accueil) : livres, journaux, goodies et merch. Recherche tolérante aux fautes dans le stock, puis dans le catalogue de la BnF, scan du code-barres, vente, export.
-- **Rayons** (`rayons.html`) : les bibliothèques vues de face. On choisit un rayon et on glisse sur les cases ; on choisit aussi les livres des présentoirs.
+- **Rayons** (`rayons.html`) : les bibliothèques vues de face. On choisit un rayon et on glisse sur les cases ; on choisit aussi les livres des présentoirs, qu'ils soient rangés dans le van ou dehors.
 - **Van 3D** (`van.html`) : aménager les 10 vans partagés, dedans, dehors et sur les portes arrière.
 - **Ventes** (`ventes.html`) : historique et totaux par jour, semaine, mois ou année (équipe seulement).
 
