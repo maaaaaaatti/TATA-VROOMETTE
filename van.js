@@ -1,6 +1,6 @@
 /* TATA VROOMETTE : le van-librairie en 3D */
 {
-const BOIS=TV.theme('wood')[0]||'#dcb988',{$,esc,nf,n0,sb,pl,motif,dire,haut,vide,pop,ico}=TV,r1=v=>Math.round(v*10)/10;TV.tete('van');
+const BOIS=TV.theme('wood')[0]||'#dcb988',{$,esc,nf,n0,sb,pl,motif,dire,haut,vide,pop,ico}=TV,r1=v=>Math.round(v*10)/10;TV.tete('van');$('#versrayons').innerHTML=ico('gauche');
 const say=t=>t&&dire(t);
 if(!window.THREE||!THREE.OrbitControls)$('#msg').textContent="La bibliothèque 3D n'a pas pu se charger. Recharge la page.";else{
 let mat,devanture=()=>null;const X=THREE;X.ColorManagement.legacyMode=false;
@@ -33,7 +33,7 @@ bloc:{n:'Objet sur mesure',s:[50,50,50],kg:10,c:'#e9b13b',b:(o,b)=>b(o.w,o.h,o.d
 /* ---------- Plan et rangement : voir rangement.js ---------- */
 const{ZONES,cote,basey,zone,entre,MODES,clean,it,F,rayon,hw,bb,ov,hits,arches,clamp,need,fit,calc,rayonPour,ranger,places,absents,attribuer,etals}=TV_RANGEMENT(T,{get S(){return S}});
 const garde=k=>{try{return localStorage.getItem(k)}catch(e){return null}},retiens=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-let S,V={},cur=1,sel=null,tab='',kase=null,hist=[],hi=-1,RG={par:{},sec:{},tout:{}},portes={},ouv=0,U={door:1,rear:0,body:1,dim:1,ext:1,zone:'van',mode:garde('tv-mode'),q:'',livre:null};
+let S,V={},cur=1,sel=null,tab='',kase=null,hist=[],hi=-1,RG={par:{},sec:{},tout:{}},portes={},ouv=0,U={door:1,rear:0,body:1,dim:1,ext:1,zone:'van',mode:garde('tv-mode')||'stock',q:'',livre:null,verrou:true,neuf:0};
 const ang=s=>s*S.v.oa*Math.PI/180*ouv,clair=c=>TV.encre(c)!='#fff';
 
 /* ---------- Bilan ---------- */
@@ -155,11 +155,13 @@ const ray=new X.Raycaster,pln=new X.Plane(new X.Vector3(0,1,0)),cast=e=>{const r
 /* Point visé dans le plan d'une porte : distance à la charnière et hauteur */
 const surPorte=o=>{const s=cote(o),a=ang(s),h=new X.Vector3(0,0,s*hw(0)),q=ray.ray.intersectPlane(new X.Plane().setFromNormalAndCoplanarPoint(new X.Vector3(Math.cos(a),0,-Math.sin(a)),h),new X.Vector3);if(!q)return null;q.sub(h);return{x:-s*(q.x*Math.sin(a)+q.z*Math.cos(a)),y:q.y,z:0}};
 const vise=o=>cote(o)?surPorte(o):onY(o.y+basey(o));
-function down(e){if(e.button)return;cast(e);const h=ray.intersectObjects(box)[0],o=h?.object.userData.o;drag={x:e.clientX,y:e.clientY,hit:o?.id?o:null};if(reel()){for(const dx of[0,3,-3]){cast({clientX:e.clientX+dx,clientY:e.clientY});const m=ray.intersectObjects(livres3d)[0];if(m){drag.livre=m.object.userData.livres[m.instanceId];break}}return}if(o?.id&&o.id===sel){const p=vise(o);if(p){Object.assign(drag,{o,dx:o.x-p.x,dy:o.y-p.y,dz:o.z-p.z});oc.enabled=false;cv.setPointerCapture(e.pointerId)}}}
+/* Les meubles sont verrouillés : on ne les déplace pas sans le vouloir. Un meuble que l'on vient d'ajouter reste libre */
+const fige0=o=>U.verrou&&o?.id!==U.neuf,averti=()=>dire('Les meubles sont verrouillés.','Déverrouiller',()=>act.verrou());
+function down(e){if(e.button)return;cast(e);const h=ray.intersectObjects(box)[0],o=h?.object.userData.o;drag={x:e.clientX,y:e.clientY,hit:o?.id?o:null};if(reel()){for(const dx of[0,3,-3]){cast({clientX:e.clientX+dx,clientY:e.clientY});const m=ray.intersectObjects(livres3d)[0];if(m){drag.livre=m.object.userData.livres[m.instanceId];break}}return}if(o?.id&&o.id===sel&&fige0(o))drag.fige=1;else if(o?.id&&o.id===sel){const p=vise(o);if(p){Object.assign(drag,{o,dx:o.x-p.x,dy:o.y-p.y,dz:o.z-p.z});oc.enabled=false;cv.setPointerCapture(e.pointerId)}}}
 /* Curseur : une main sur ce qui se touche, une croix sur ce qui se déplace */
-cv.addEventListener('pointermove',e=>{if(drag||e.pointerType=='touch'||e.buttons)return;cast(e);const o=ray.intersectObjects(box)[0]?.object.userData.o;cv.style.cursor=o?.id?reel()?'pointer':o.id==sel?'move':'pointer':''});
+cv.addEventListener('pointermove',e=>{if(drag||e.pointerType=='touch'||e.buttons)return;cast(e);const o=ray.intersectObjects(box)[0]?.object.userData.o;cv.style.cursor=o?.id?reel()||fige0(o)?'pointer':o.id==sel?'move':'pointer':''});
 cv.addEventListener('pointermove',e=>bouger(e));
-function bouger(e){if(!drag||!drag.mv&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.mv=1;const o=drag.o;if(!o)return;cast(e);
+function bouger(e){if(!drag||!drag.mv&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;if(drag.fige&&!drag.mv)averti();drag.mv=1;const o=drag.o;if(!o)return;cast(e);
  if(cote(o)){const p=surPorte(o);if(p){o.x=Math.round(p.x+drag.dx);o.y=Math.round(p.y+drag.dy);clamp(o);pose(o);drawSel()}return}
  const ext=o.zo=='ext',oth=box.filter(q=>q.userData.o!==o&&zone(q.userData.o)==zone(o)),h=ray.intersectObjects(oth)[0];
  if(!T[o.t].up||ext){if(!h)o.y=0;else if(h.face.normal.y>.5){const q=h.object.userData.o,y=q.y+q.h;if(y+o.h<=(ext?260:S.v.H+.1))o.y=y}}
@@ -206,6 +208,7 @@ const act={
  trav:n=>{const o=it(sel);o.b=entre(o.b+ +n,1,20);fit(o);commit()},
  lvl:n=>{const o=it(sel),k=o.lv[o.lv.length-1]||'poche';o.m='perso';if(+n>0){if(need(o,[...o.lv,k])>o.h)return TV.rate('Plus assez de hauteur pour une ligne de plus.');o.lv=[...o.lv,k]}else o.lv=o.lv.slice(0,-1);fit(o);commit()},
  view:n=>go(n),afficher:(_,b)=>pop(b,`<div class="vues-tel">${Object.keys(VIEWS).map(k=>`<button type="button" class="ligne" data-a="view" data-v="${k}" aria-pressed="${view==k}">${NOMS[k]}</button>`).join('')}<hr></div>${CALQUES().map(([k,t])=>`<label class="ck bascule" data-garde for="a-${k}">${t}<input type="checkbox" id="a-${k}" data-calque="${k}"${U[k]?' checked':''}></label>`).join('')}`),
+ verrou:()=>{U.verrou=!U.verrou;U.neuf=0;panel();dire(U.verrou?'Meubles verrouillés.':'Tu peux déplacer les meubles : touche un meuble, puis glisse-le.')},
  tog:k=>{if(k=='rear')ouvrir(U.rear?0:1);else{U[k]^=1;if(k=='ext')buildObj();else if(k!='dim')buildVan();drawSel()}if(k=='ext'||!free)go(view);bar()},
  montre:m=>{U.mode=m;retiens('tv-mode',m);U.livre=null;tab='';sel=null;kase=null;refresh();feuille(m=='stock'?'bas':'mi');bar();$('#toast')?.remove()},
  livre:id=>trouver(id,1),approche:id=>viserLivre(id),oublier:()=>{U.livre=null;buildObj();drawSel();go('3D');panel()},
@@ -218,11 +221,12 @@ const act={
  histo:()=>TV.exiger(historique),restaurer:async i=>{const{data:h,error}=await sb.from('vans_historique').select('*').eq('id',i).single();if(error)return TV.rate(error);$('#dvans').close();remplacer(cur,h.nom,h.plan,'Version restaurée.')},
  importer:()=>TV.exiger(()=>{const p=anciens[+$('#p-vieux').value];$('#dvans').close();remplacer(cur,String(p.name||'Plan').slice(0,40),clean(p.s),'Ancien plan importé.')}),
  entrer:()=>TV.connexion()};
-function poserNeuf(o){S.items.push(o);sel=o.id;tab='obj';if(o.zo=='ext')U.ext=1;commit();if(cote(o))voirPorte(cote(o));dire(`${o.n} ajouté${/^(Biblio|Caisse|Étag|Table|Banq|Glac|Batt|Plante|Pers)/.test(o.n)?'e':''}. Glisse pour déplacer.`,'Annuler',()=>undo(-1))}
+function poserNeuf(o){S.items.push(o);sel=o.id;U.neuf=o.id;tab='obj';if(o.zo=='ext')U.ext=1;commit();if(cote(o))voirPorte(cote(o));dire(`${o.n} ajouté${/^(Biblio|Caisse|Étag|Table|Banq|Glac|Batt|Plante|Pers)/.test(o.n)?'e':''}. Glisse pour déplacer.`,'Annuler',()=>undo(-1))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a],.case');if(!b||b.disabled)return;if(b.classList.contains('case'))return act.case(0,b);act[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('change',e=>{if(e.target.dataset.calque)act.tog(e.target.dataset.calque)});
 function undo(n){const j=hi+n;if(!hist[j])return;hi=j;S=JSON.parse(hist[j]);if(!it(sel)){sel=null;tab=''}save();refresh()}$('#undo').onclick=()=>undo(-1);$('#redo').onclick=()=>undo(1);$('#undo').innerHTML=ico('retour');$('#redo').innerHTML=ico('refaire');
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.('dialog'))return;const k=e.key,c=e.ctrlKey||e.metaKey;if(c&&/^[zy]$/i.test(k)){e.preventDefault();return undo(/y/i.test(k)||e.shiftKey?1:-1)}if(c)return;if(reel()){if(k=='Escape'&&U.livre)act.oublier();return}const o=it(sel);if(!o)return;const st=e.shiftKey?10:1,dir={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
+ if(fige0(o)&&k!='Escape'){if(dir&&e.target.closest('aside,#bar,.tete')||!dir&&!/^(PageUp|PageDown|r|R|d|D|Delete|Backspace)$/.test(k))return;e.preventDefault();return averti()}
  if(dir){if(e.target.closest('aside,#bar,.tete'))return;e.preventDefault();if(cote(o)){o.y+=dir[1]*st;o.x+=dir[0]*st*-cote(o)}else{const f=oc.target.clone().sub(cam.position);let q=Math.abs(f.x)>Math.abs(f.z)?[Math.sign(f.x),0]:[0,Math.sign(f.z)];o.x+=st*(dir[1]*q[0]-dir[0]*q[1]);o.z+=st*(dir[1]*q[1]+dir[0]*q[0])}}else if(k=='PageUp'||k=='PageDown'){e.preventDefault();o.y+=k=='PageUp'?st:-st}else if(k=='r'||k=='R')return act.rot();else if(k=='d'||k=='D')return act.dup();else if(k=='Delete'||k=='Backspace')return act.del();else if(k=='Escape')return pick(null);else return;clamp(o);commit()});
 
 /* ---------- Glisser un meuble de la liste jusque dans le van ---------- */
@@ -302,6 +306,7 @@ function stock(){const l=U.livre&&TV.livres.get(U.livre),o=it(sel);if(l)return f
  return`<label for="cherche"><span class="saut">Trouver un livre</span><input id="cherche" type="search" placeholder="Trouver un livre" autocomplete="off" value="${esc(U.q)}"></label><div id="trouves" role="status">${trouves()}</div><div id="hero">${hero()}</div><h2>Étagères</h2>${B.length?`<ul class="nu feuille">${B.map(rangee).join('')}</ul>`:vide('etagere','Pas encore d\'étagère','Ajoute une bibliothèque pour y voir tes livres.',btn('montre','Aménager le van','cap','class="pri"'))}`}
 let dernier='';
 function panel(){if(!S)return;const z=$('#pan'),id=document.activeElement?.id,pos=document.activeElement?.selectionStart,o=it(sel);if(!o&&tab=='obj')tab='';const cle=[U.mode,tab,o?.id,U.livre].join(),ouverts=cle==dernier?[...z.querySelectorAll('details[open]')].map(d=>d.id):[],y=cle==dernier?z.scrollTop:0;dernier=cle;
+ const V_=$('#verrou');V_.hidden=reel();V_.setAttribute('aria-pressed',!U.verrou);V_.innerHTML=ico(U.verrou?'verrou':'ouvert')+`<span>${U.verrou?'Verrouillé':'Déverrouillé'}</span>`;V_.title=U.verrou?'Les meubles ne bougent pas. Touche pour les déplacer.':'Touche pour les verrouiller.';
  $('#phase').innerHTML=btn('montre','Aménager','cap',`aria-pressed="${!reel()}"`)+btn('montre','Voir le stock','stock',`aria-pressed="${reel()}"`);
  z.innerHTML=reel()?stock():tab=='mes'?mesures():o&&tab=='obj'?reglages(o):amenager();for(const d of ouverts)document.getElementById(d)?.setAttribute('open','');z.scrollTop=y;
  for(const b of['undo','redo'])$('#'+b).hidden=reel();$('#undo').disabled=hi<1;$('#redo').disabled=hi>=hist.length-1;$('#choix').innerHTML=`${ico('van')}<span>${esc(V[cur].nom)}</span>`;document.title=`${V[cur].nom}, MAMA VROOMETTE`;retiens('tv-van',cur);if(id){const e=document.getElementById(id);e?.focus({preventScroll:true});if(id=='cherche')e?.setSelectionRange(pos,pos)}}

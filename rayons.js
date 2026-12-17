@@ -1,7 +1,7 @@
 /* Page Rayons : mise en rayon vue de face. On prend une couleur, on glisse sur les cases. */
 (()=>{
 'use strict';
-const{$,$$,esc,n0,pl,dire,encre,exiger,livres,stock,GENRES,ico,pop,haut,vide}=TV,P=TV.plans,RA=P.RA,{ZONES,zone,FORM,ETA,CRIT,PAL,etals}=RA;TV.tete('rayons');
+const{$,$$,esc,n0,pl,dire,encre,exiger,livres,stock,GENRES,ico,pop,haut,vide}=TV,P=TV.plans,RA=P.RA,{ZONES,zone,FORM,ETA,CRIT,PAL,etals}=RA;TV.tete('rayons');$('.v3d').innerHTML=`<svg viewBox="0 0 64 36" aria-hidden="true"><path d="M3 29V8q0-4 4-4h31q3 0 5 3l7 9 8 2q3 1 3 4v7z"/><path d="M40 8l6 9h-9V8zM9 9h5v12H9zM15 11h4v10h-4zM20 9h4v12h-4zM25 12h4v9h-4z"/><circle cx="15" cy="29" r="5"/><circle cx="49" cy="29" r="5"/></svg><span>Voir en 3D</span>`;
 let pin=null,pile=[],cherche='',vise=null,etat='';const dia=$('#dia'),plan=$('#plan');TV.fermable(dia);
 const copie=x=>JSON.parse(JSON.stringify(x)),meuble=id=>P.S.items.find(o=>o.id==id),rayon=id=>P.S.sec.find(s=>s.id==id);
 /* Toute modification passe ici : elle peut être annulée, puis part dans la base */

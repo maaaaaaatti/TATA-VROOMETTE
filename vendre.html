@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vendre, MAMA VROOMETTE</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tv-apparence')||'clair'}catch(e){}</script>
+<link rel="preload" href="polices/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="theme.css?v=33"><link rel="stylesheet" href="commun.css?v=33"><link rel="stylesheet" href="livres.css?v=33"><link rel="stylesheet" href="vendre.css?v=33">
+</head><body>
+<header class="tete"></header>
+<main id="contenu" class="comptoir"><h1 class="saut">Vendre</h1>
+<form id="rech" role="search"><label for="q"><span class="saut">Chercher un article à vendre</span><input id="q" type="search" placeholder="Scanne ou tape un titre" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><button type="button" id="scan" data-a="scanner" aria-label="Scanner des livres"></button></form>
+<section id="vente" aria-label="La vente en cours"></section>
+<section id="choix" aria-label="Articles à ajouter"></section></main>
+<dialog id="petit" aria-labelledby="pt-t"></dialog>
+<dialog id="camera" aria-labelledby="ca-t"></dialog>
+<script src="lib/supabase.js"></script><script src="commun.js?v=33"></script><script src="boutique.js?v=33"></script><script src="vendre.js?v=33"></script>
+</body></html>

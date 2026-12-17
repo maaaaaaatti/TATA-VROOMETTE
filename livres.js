@@ -1,16 +1,11 @@
 /* TATA VROOMETTE : recherche de livres, fiches et stock */
 (()=>{
 'use strict';
-const{sb,$,esc,n0,nf,euro,norm,pl,motif,dire,rate,signale,pop,haut,vide,exiger,livres,stock,editeurs,prive,STD,mesures,recu,ico}=TV,P=TV.plans;
+const{sb,$,esc,n0,nf,euro,norm,pl,motif,dire,rate,signale,pop,haut,vide,exiger,livres,stock,editeurs,prive,STD,mesures,recu,ico,isbn,cle13,ETATS}=TV,P=TV.plans;
 TV.tete('stock');$('#scan').innerHTML=ico('scan')+'<span>Scanner</span>';$('#plus').innerHTML=ico('plus')+'Ajouter';
-const ETATS={neuf:'Neuf',tres_bon:'Occasion, très bon état',bon:'Occasion, bon état',correct:'Occasion, état correct'},FORMATS={poche:'Poche',gf:'Grand format',bd:'BD / album'},CLASSER='À classer',SANSG='Sans genre',CATS=['Journal','Goodies','Merch','Autre'];
+const FORMATS={poche:'Poche',gf:'Grand format',bd:'BD / album'},CLASSER='À classer',SANSG='Sans genre',CATS=['Journal','Goodies','Merch','Autre'];
 
-/* ---------- ISBN ---------- */
-const cle13=s=>{let t=0;for(let i=0;i<12;i++)t+=+s[i]*(i%2?3:1);return(10-t%10)%10};
-function isbn(q){const s=String(q).replace(/[\s.\-–—]/g,'').toUpperCase();
- if(/^97[89]\d{10}$/.test(s))return cle13(s)==+s[12]?{ok:s}:{faux:1};
- if(/^\d{9}[\dX]$/.test(s)){let t=0;for(let i=0;i<10;i++)t+=(s[i]=='X'?10:+s[i])*(10-i);if(t%11)return{faux:1};const b='978'+s.slice(0,9);return{ok:b+cle13(b)}}
- return/^\d{11,14}$/.test(s)?{faux:1}:null}
+/* ---------- ISBN à 10 chiffres, pour les anciens livres ---------- */
 const isbn10=s=>{if(!s.startsWith('978'))return'';const b=s.slice(3,12);let t=0;for(let i=0;i<9;i++)t+=+b[i]*(10-i);const c=(11-t%11)%11;return b+(c==10?'X':c)};
 
 /* ---------- Catalogue de la BnF ---------- */
@@ -240,7 +235,7 @@ function rafraichir(){const{l}=cur,x=dansIdx(),L=enStock(),P_=estP(),E=TV.equipe
  if(!P_&&P.pret){const S=P.S,main=S.sec.some(s=>s.li?.includes(l.id)),r=x?.ray;z('#s-rayon>summary>small',r?esc(r.n):'Aucun');
   z('#s-rayon>div',`${plusieursVans()?`<p class="mut">${esc(P.V.get(P.ref)?.nom||'')}</p>`:''}${S.sec.length?`<div class="puces" role="group" aria-label="Rayon du livre">${(E?S.sec:r?[r]:[]).map(s=>`<button type="button" class="puce" id="ra-${s.id}" data-a="rayon" data-v="${s.id}" aria-pressed="${r?.id==s.id}"${E?'':' disabled'}><i class="pot" style="--c:${s.c}"></i>${esc(s.n)}</button>`).join('')}${main&&E?'<button type="button" class="puce" id="ra-0" data-a="rayon" data-v="0">Choix automatique</button>':''}</div>`:'<a class="bouton" href="rayons.html">Créer des rayons</a>'}<div class="actions" style="margin:0">${E?`<button type="button" id="b-av" data-a="avant" aria-pressed="${!!x?.av}">${ico('etoile')}${x?.av?'Mis en avant':'Mettre en avant'}</button>`:''}${P.ou.has(l.id)||x?.av?`<a class="bouton" href="rayons.html#livre=${l.id}">Voir sur l'étagère</a>`:''}</div>`)}
  if(!$('#s-fiche>summary>small',fi).textContent)z('#s-fiche>summary>small',esc(P_?l.genre||'':[l.editeur,l.parution].filter(Boolean).join(', ')));
- const q=Math.min(+$('#v-q',fi)?.value||1,s?.quantite||1);z('#pied',!E?'<button type="button" class="pri" data-a="entrer">Se connecter pour modifier</button>':s?`${pas('v-q',q,s.quantite)}<button type="button" class="pri" data-a="vendre" data-v="${s.id}">Vendre<span id="v-t">${s.prix_vente!=null?euro(s.prix_vente*q):''}</span></button>`:'<button type="button" class="pri" data-a="ajouterEx">Ajouter des exemplaires</button>');montant()}
+ const q=Math.min(+$('#v-q',fi)?.value||1,s?.quantite||1);z('#pied',!E?'<button type="button" class="pri" data-a="entrer">Se connecter pour modifier</button>':s?`${pas('v-q',q,s.quantite)}<button type="button" class="pri" data-a="vendre" data-v="${s.id}">${TV.panier.length?'Ajouter à la vente':'Vendre'}<span id="v-t">${s.prix_vente!=null?euro(s.prix_vente*q):''}</span></button>`:'<button type="button" class="pri" data-a="ajouterEx">Ajouter des exemplaires</button>');montant()}
 /* Le bouton « Vendre » affiche le montant */
 const montant=()=>{const s=stock.get(cur?.lot),q=$('#v-q',fi),t=$('#v-t',fi);if(!s||!q||!t)return;t.textContent=s.prix_vente!=null?euro(s.prix_vente*(+q.value||1)):''};fi.addEventListener('input',e=>{if(e.target.id=='v-q')montant()});
 fi.addEventListener('scroll',()=>fi.classList.toggle('bas',fi.scrollTop>30));
@@ -290,24 +285,17 @@ function exporter(){const eq=TV.equipe,c=v=>v==null?null:v/10,p=v=>v==null?null:
  const rows=vue.flatMap(({l,L,p:pr,ray,ou,n})=>(L.some(s=>s.quantite)?L.filter(s=>s.quantite):[{}]).map(s=>[l.isbn,l.titre,l.auteurs,l.editeur,editeurs.get(l.editeur),l.collection,pr?'':l.genre||SANSG,(l.styles||[]).join(', '),pr?'':FORMATS[l.format],c(l.hauteur_mm),c(l.largeur_mm),c(l.epaisseur_mm),pr?'':l.mesures_estimees?'estimées':'vérifiées',l.poids_g,l.pages,l.parution,pr?l.genre:'Livre',ray?.n||'',!n?'Épuisé':ou.join(', '),ETATS[s.etat],s.quantite||0,p(s.prix_vente),h(s.prix_vente,l),p(l.prix_neuf),TV.jourExcel(new Date(l.cree_le)),...(eq?[p(prive.get(s.id)),h(prive.get(s.id),l),s.prix_vente!=null&&prive.get(s.id)!=null?h(s.prix_vente-prive.get(s.id),l):null]:[])]));
  TV.telecharger('stock','Stock',cols,rows);dire(`${pl(rows.length,'ligne')} dans le tableur.`)}
 /* ---------- Scanner ---------- */
-const cam=$('#camera');cam.innerHTML=`${haut('Scanner un livre','ca-t')}<p id="ca-e" role="status"></p><div class="vue"><video playsinline muted></video><i></i><button type="button" class="rond" id="lampe" aria-label="Lampe" hidden>${ico('reglage')}</button></div><form id="ca-f"><label for="ca-q">Ou tape l'ISBN ou le titre<input id="ca-q" autocomplete="off" enterkeyhint="search"></label><button class="rond" aria-label="Chercher">${ico('droite')}</button></form><button type="button" class="nu-b" data-a="main">Livre sans code-barres</button>`;
-const vid=$('video',cam);let flux=null,lecteur=null;TV.fermable(cam);
-async function lire13(){if(lecteur)return lecteur;if('BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats().catch(()=>[])).includes('ean_13'))return lecteur=new BarcodeDetector({formats:['ean_13']});
- await new Promise((r,e)=>{const s=document.createElement('script');s.src='lib/code-barres.js';s.onload=r;s.onerror=()=>e(new Error('Le lecteur de code-barres ne se charge pas.'));document.head.append(s)});
- BarcodeDetectionAPI.prepareZXingModule({overrides:{locateFile:(p,d)=>p.endsWith('.wasm')?new URL('lib/zxing_reader.wasm',location.href).href:d+p}});return lecteur=new BarcodeDetectionAPI.BarcodeDetector({formats:['ean_13']})}
-async function camera(){const e=$('#ca-e');e.className='';e.textContent="Ouverture de l'appareil photo…";cam.classList.remove('flash','sans');$('#ca-q').value='';if(!cam.open)cam.showModal();$('#lampe').hidden=true;
- try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotFoundError'};const[f,d]=await Promise.all([navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}}),lire13()]);if(!cam.open){f.getTracks().forEach(t=>t.stop());return}
-  flux=f;vid.srcObject=f;await vid.play();e.textContent='Place le code-barres dans le cadre.';const p=f.getVideoTracks()[0],L=$('#lampe');if(p.getCapabilities?.().torch){L.hidden=false;let on=false;L.onclick=()=>{on=!on;p.applyConstraints({advanced:[{torch:on}]});L.setAttribute('aria-pressed',on)}}
-  while(flux===f&&cam.open){const R=await d.detect(vid).catch(()=>[]),c=R.map(r=>isbn(r.rawValue)?.ok).find(Boolean);if(c){navigator.vibrate?.(80);cam.classList.add('flash');e.textContent='Code-barres lu !';await new Promise(r=>setTimeout(r,380));if(!cam.open)return;cam.close();return parIsbn(c)}await new Promise(r=>setTimeout(r,160))}
- }catch(x){cam.classList.add('sans');e.textContent=x.name=='NotAllowedError'?"L'accès à l'appareil photo est refusé. Autorise-le dans le navigateur, ou tape l'ISBN.":x.name=='NotFoundError'||x.name=='OverconstrainedError'?"Pas d'appareil photo ici. Tape l'ISBN imprimé au dos du livre.":x.message||'Le scanner ne démarre pas.';$('#ca-q').focus()}}
-cam.onclose=()=>{flux?.getTracks().forEach(t=>t.stop());flux=null;vid.srcObject=null};
-$('#ca-f').onsubmit=e=>{e.preventDefault();const q=$('#ca-q').value.trim();if(!q)return;if(isbn(q)?.faux){$('#ca-e').textContent="Ce numéro n'est pas un ISBN valide. Vérifie les chiffres.";return}cam.close();$('#q').value=q;choisi=true;source='bnf';filtrer();$('#rech').requestSubmit();if(!isbn(q)){choisi=true;source='bnf';if(rq?.q!=q)cataloguer(q);etiquettes()}};
+const camera=()=>TV.scanner({titre:'Scanner un livre',lu:c=>parCode(c),tape:chercherTape,bas:'<button type="button" class="nu-b" data-a="main">Livre sans code-barres</button>'});
+/* Un code lu, par l'appareil photo ou la douchette : une de nos étiquettes, un livre connu, ou un nouveau livre */
+function parCode(c){const r=TV.lireCode(c);if(r.livre){ouvrir(r.livre.id);if(r.ligne){cur.lot=r.ligne.id;rafraichir()}return}if(r.isbn)return parIsbn(r.isbn);dit(`Le code ${esc(r.code)} n'est pas un livre connu. ${MANUEL()}`,1)}
+TV.on('code',c=>{if($('#petit').open||cur&&(cur.neuf||cur.edite))return;TV.fermerScanner();fi.close();ft.close();exiger(()=>parCode(c))});
+function chercherTape(q){const r=TV.lireCode(q);if(r.livre){TV.fermerScanner();return parCode(q)}TV.fermerScanner();$('#q').value=q;choisi=true;source='bnf';filtrer();$('#rech').requestSubmit();if(!isbn(q)){choisi=true;source='bnf';if(rq?.q!=q)cataloguer(q);etiquettes()}}
 
 /* ---------- Boutons ---------- */
 const mettreRayon=(I,r)=>P.modifier(S=>{const X=new Set(I);for(const s of S.sec){s.li=(s.li||[]).filter(i=>!X.has(i));if(s.id==r)s.li.push(...I)}});
 const menu=(b,L)=>pop(b,L.filter(Boolean).map(([a,v,t,i,c])=>`<button type="button"${c===undefined?'':` aria-pressed="${c}"`} data-a="${a}" data-v="${esc(v)}">${i?ico(i):c===undefined?'':`<span class="ico">${c?ico('coche'):''}</span>`}${t}</button>`).join(''));
 const A={
- fiche:ouvrir,main:n=>{cam.close();nouveau(vierge(n))},prendre:i=>{const l=rq.vus[i];l.source=='openlibrary'?parIsbn(l.isbn,1):nouveau(l)},suite,entrer:()=>TV.connexion(()=>cur&&peindre()),recharger:()=>TV.charger(),
+ fiche:ouvrir,main:n=>{TV.fermerScanner();nouveau(vierge(n))},prendre:i=>{const l=rq.vus[i];l.source=='openlibrary'?parIsbn(l.isbn,1):nouveau(l)},suite,entrer:()=>TV.connexion(()=>cur&&peindre()),recharger:()=>TV.charger(),
  source:k=>{source=k;choisi=true;const q=$('#q').value.trim();if(k=='bnf'&&rq?.q!=q){clearTimeout(tc);cataloguer(q)}etiquettes()},corrige:q=>{$('#q').value=q;filtrer()},
  ajouter:()=>petit('Ajouter au stock',`<div class="tuiles"><button type="button" data-a="scanner">${ico('livre')}Livre<small>Scanner ou taper l'ISBN</small></button><button type="button" data-a="produit">${ico('tag')}Autre produit<small>Journal, goodies, merch</small></button></div>`),
  scanner:()=>{pt.close();exiger(camera)},produit:()=>{pt.close();nouveau(viergeP())},
@@ -329,7 +317,8 @@ const A={
  rayon:v=>mettreRayon([cur.l.id],+v),
  avant:()=>{const id=cur.l.id,x=dansIdx(),S=P.S;if(x.av)return P.modifier(S=>{for(const o of S.items)if(o.av)o.av=o.av.map(i=>i==id?null:i)});const O=S.items.filter(o=>o.t=='present');if(!x.n)return rate('Ce livre est épuisé.');if(!O.length)return dire('Pas encore de présentoir dans ce van.','En ajouter un',()=>location.href=`van.html#van=${P.ref}&ajouter=present`);
   const libre=o=>{const{k,m}=P.RA.etals(o);return Array.from({length:k*m},(_,i)=>o.av?.[i]||null).indexOf(null)},o=O.find(o=>libre(o)>=0);if(!o)return dire('Le présentoir est plein.','Le voir',()=>location.href='rayons.html');const oi=o.id,n=libre(o);P.modifier(S=>{const o=S.items.find(o=>o.id==oi);if(o){o.av=Array.from({length:Math.max(n+1,o.av?.length||0)},(_,i)=>o.av?.[i]||null);o.av[n]=id}});dire('Mis en avant sur le présentoir.')},
- vendre:id=>faire(null,async()=>{const t=cur.l.titre,li=cur.l.id,n=entier('v-q'),v=ok(await sb.rpc('vendre',{p_stock:id,p_quantite:n}));$('#v-q',fi).value=1;await relire(li);signale($('#nb-'+id,fi));dire(`Vendu : ${n>1?n+' × ':''}${t}.`,'Annuler',async()=>{try{ok(await sb.rpc('annuler_vente',{p_vente:v,p_remettre:true}));await relire(li);dire('Vente annulée.');signale($('#nb-'+id,fi))}catch(x){rate(x)}})}),
+ /* Une vente est en cours sur la page Vendre : on y ajoute ce livre, au lieu de le vendre à part */
+ vendre:id=>TV.panier.length?(()=>{TV.auPanier(stock.get(id),Math.max(1,+$('#v-q',fi).value||1));const{n,t}=TV.comptePanier();fi.close();dire(`Dans la vente : ${pl(n,'article')}, ${euro(t)}.`,'Voir la vente',()=>location.href='vendre.html')})():faire(null,async()=>{const t=cur.l.titre,li=cur.l.id,n=entier('v-q'),v=ok(await sb.rpc('vendre',{p_stock:id,p_quantite:n}));$('#v-q',fi).value=1;await relire(li);signale($('#nb-'+id,fi));dire(`Vendu : ${n>1?n+' × ':''}${t}.`,'Annuler',async()=>{try{ok(await sb.rpc('annuler_vente',{p_vente:v,p_remettre:true}));await relire(li);dire('Vente annulée.');signale($('#nb-'+id,fi))}catch(x){rate(x)}})}),
  retirer:()=>petit(`Retirer « ${esc(cur.l.titre)} » ?`,`<p>Son stock passe à zéro. Ses ventes restent dans l'historique.</p><p class="alerte" id="p-err" role="alert"></p><button class="pri grave grand">Retirer du catalogue</button><button type="button" class="grand" data-ferme>Garder</button>`,async()=>{const l=cur.l;for(const s of stock.values())if(s.livre_id==l.id&&s.quantite>0)ok(await sb.rpc('ajuster_stock',{p_stock:s.id,p_delta:-s.quantite,p_motif:'correction'}));recu('livres',ok(await sb.from('livres').update({retire:true}).eq('id',l.id).select().single()));pt.close();fi.close();dire(`« ${l.titre} » est retiré du catalogue.`)}),
  choisir:()=>exiger(()=>{choisis=choisis?null:new Set;liste();lot()}),cocher:id=>{choisis[choisis.has(id)?'delete':'add'](id);liste();lot()},lottous:()=>{vue.forEach(x=>choisis.add(x.l.id));liste();lot()},
  lotrayon:()=>petit('Quel rayon ?',P.S?.sec.length?`<div class="lignes">${P.S.sec.map(s=>`<button type="button" data-a="lotray" data-v="${s.id}"><i class="pot" style="--c:${s.c}"></i>${esc(s.n)}</button>`).join('')}</div>`:'<p>Aucun rayon pour le moment.</p><a class="bouton pri" href="rayons.html">Créer des rayons</a>'),lotray:v=>{const I=[...choisis].filter(i=>livres.get(i)?.type!='produit');mettreRayon(I,+v);pt.close();dire(`${pl(I.length,'livre')} dans ce rayon.`)},
@@ -339,7 +328,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 
 /* ---------- Mise à jour en direct ---------- */
 function maj(){indexer();filtrer();if(choisis)lot();if(cur&&!cur.neuf){const l=livres.get(cur.l.id);if(l)cur.l=l;if(!cur.edite)rafraichir()}}
-TV.on('livres',maj);TV.on('plan',()=>{maj();if(cur?.neuf&&!$('#a-rz',fi)?.contains(document.activeElement))peindreRayon()});TV.on('session',v=>{if(v)setTimeout(completerCouvs,3000);if(!v&&choisis){choisis=null;lot()}maj();if(cur&&!cur.neuf&&!cur.edite)peindre()});
+TV.on('livres',maj);TV.on('panier',()=>cur&&!cur.neuf&&!cur.edite&&rafraichir());TV.on('plan',()=>{maj();if(cur?.neuf&&!$('#a-rz',fi)?.contains(document.activeElement))peindreRayon()});TV.on('session',v=>{if(v)setTimeout(completerCouvs,3000);if(!v&&choisis){choisis=null;lot()}maj();if(cur&&!cur.neuf&&!cur.edite)peindre()});
 maj();TV.charger().then(()=>{if(TV.equipe)setTimeout(completerCouvs,3000);const h=location.hash,i=h.match(/^#livre=([\w-]+)/)?.[1],q=h.match(/^#q=(.+)/)?.[1];if(i)ouvrir(i);else if(q){$('#q').value=decodeURIComponent(q);$('#rech').requestSubmit()}if(i||q)history.replaceState(null,'',location.pathname)});
 window.__livres={main:()=>nouveau(vierge(null)),notice,isbn,isbn10,estimer,genreDe,nomEd,get vue(){return vue}};
 })();

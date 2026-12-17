@@ -1,0 +1,97 @@
+/* MAMA VROOMETTE : ce que les pages partagent pour la boutique.
+   Codes-barres (appareil photo et douchette), ventes, livres mis de côté, sauvegarde. */
+(()=>{
+'use strict';
+const{sb,$,esc,n0,pl,ico,haut,fermable,motif,livres,stock,prive,emettre,on}=TV;
+const ETATS={neuf:'Neuf',tres_bon:'Occasion, très bon état',bon:'Occasion, bon état',correct:'Occasion, état correct'};
+const ok=r=>{if(r.error)throw r.error;return r.data};
+
+/* ---------- Codes-barres ---------- */
+const cle13=s=>{let t=0;for(let i=0;i<12;i++)t+=+s[i]*(i%2?3:1);return(10-t%10)%10};
+/* Une douchette réglée pour un clavier américain écrit « &é"'(-è_çà » sur un clavier français : on retrouve les chiffres */
+const AZERTY='à&é"\'(-è_ç',chiffres=q=>{const s=String(q).trim();return s.length>7&&[...s].every(c=>AZERTY.includes(c))?[...s].map(c=>AZERTY.indexOf(c)).join(''):s};
+function isbn(q){const s=chiffres(q).replace(/[\s.\-–—]/g,'').toUpperCase();
+ if(/^97[89]\d{10}$/.test(s))return cle13(s)==+s[12]?{ok:s}:{faux:1};
+ if(/^\d{9}[\dX]$/.test(s)){let t=0;for(let i=0;i<10;i++)t+=(s[i]=='X'?10:+s[i])*(10-i);if(t%11)return{faux:1};const b='978'+s.slice(0,9);return{ok:b+cle13(b)}}
+ return/^\d{11,14}$/.test(s)?{faux:1}:null}
+/* Code de nos étiquettes : il désigne une ligne de stock (ce livre, dans cet état, à ce prix). Il commence par 2, comme les codes internes des magasins */
+const codeLigne=id=>{const n=BigInt('0x'+id.replace(/-/g,''))%100000000000n,s='2'+String(n).padStart(11,'0');return s+cle13(s)};
+/* Ce que désigne un code lu : une ligne de stock précise, un livre connu, un ISBN inconnu, ou rien */
+function lireCode(brut){const c=chiffres(brut).replace(/\D/g,'');if(/^2\d{12}$/.test(c)&&cle13(c)==+c[12]){const s=[...stock.values()].find(s=>codeLigne(s.id)==c);if(s)return{code:c,ligne:s,livre:livres.get(s.livre_id)}}
+ const i=isbn(brut)?.ok,l=[...livres.values()].find(l=>l.isbn&&(l.isbn==i||l.isbn==c));return{code:i||c,isbn:i||null,livre:l||null}}
+
+/* Petit son quand un code est lu */
+let son;const bip=(f=880)=>{try{son||=new AudioContext;const o=son.createOscillator(),g=son.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,son.currentTime);g.gain.exponentialRampToValueAtTime(.0001,son.currentTime+.14);o.connect(g).connect(son.destination);o.start();o.stop(son.currentTime+.15)}catch(e){}};
+
+/* Douchette : elle tape les chiffres très vite, puis Entrée. On l'écoute partout, sauf quand on écrit dans une case */
+let tape='',quand=0;const ecrit=e=>e&&(e.isContentEditable||/^(TEXTAREA|SELECT)$/.test(e.tagName)||e.tagName=='INPUT'&&!/^(checkbox|radio|range|button|color)$/.test(e.type));
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=performance.now();if(t-quand>60)tape='';quand=t;
+ const c=e.code.match(/^(?:Digit|Numpad)(\d)$/)?.[1];if(c){tape+=c;return}if(/^Shift/.test(e.code))return;
+ if((e.key=='Enter'||e.key=='Tab')&&tape.length>=8&&!ecrit(document.activeElement)){e.preventDefault();e.stopPropagation();const x=tape;tape='';emettre('code',x)}else tape=''},true);
+addEventListener('keyup',e=>{if(e.key==' '&&performance.now()-quand<60)e.preventDefault()},true);
+
+/* ---------- Appareil photo ---------- */
+let cam,flux=null,lecteur=null,opt={};
+async function lire13(){if(lecteur)return lecteur;if('BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats().catch(()=>[])).includes('ean_13'))return lecteur=new BarcodeDetector({formats:['ean_13']});
+ await new Promise((r,e)=>{const s=document.createElement('script');s.src='lib/code-barres.js';s.onload=r;s.onerror=()=>e(new Error('Le lecteur de code-barres ne se charge pas.'));document.head.append(s)});
+ BarcodeDetectionAPI.prepareZXingModule({overrides:{locateFile:(p,d)=>p.endsWith('.wasm')?new URL('lib/zxing_reader.wasm',location.href).href:d+p}});return lecteur=new BarcodeDetectionAPI.BarcodeDetector({formats:['ean_13']})}
+const eteindre=()=>{flux?.getTracks().forEach(t=>t.stop());flux=null;if(cam)$('video',cam).srcObject=null};
+function fenetre(){if(cam)return;cam=$('#camera');if(!cam){cam=document.createElement('dialog');cam.id='camera';cam.setAttribute('aria-labelledby','ca-t');document.body.append(cam)}
+ cam.innerHTML=`${haut('Scanner','ca-t')}<p id="ca-e" role="status"></p><div class="vue"><video playsinline muted></video><i></i><button type="button" class="rond" id="lampe" aria-label="Lampe" hidden>${ico('reglage')}</button></div><form id="ca-f"><label for="ca-q">Ou tape l'ISBN ou le titre<input id="ca-q" autocomplete="off" enterkeyhint="search"></label><button class="rond" aria-label="Chercher">${ico('droite')}</button></form><div id="ca-b"></div>`;
+ fermable(cam);cam.onclose=()=>{eteindre();opt.fin?.()};
+ $('#ca-f').onsubmit=e=>{e.preventDefault();const q=$('#ca-q').value.trim();if(!q)return;if(isbn(q)?.faux&&!lireCode(q).livre){$('#ca-e').textContent="Ce numéro n'est pas un ISBN valide. Vérifie les chiffres.";return}opt.tape(q)}}
+/* o = { titre, lu(code) : appelé pour chaque code, tape(texte), bas : boutons en plus, continu : la fenêtre reste ouverte, fin } */
+async function scanner(o){fenetre();eteindre();opt=o;$('#ca-t').textContent=o.titre||'Scanner un livre';$('#ca-b').innerHTML=o.bas||'';const e=$('#ca-e');e.className='';e.textContent="Ouverture de l'appareil photo…";cam.classList.remove('flash','sans');$('#ca-q').value='';if(!cam.open)cam.showModal();$('#lampe').hidden=true;
+ const vid=$('video',cam);let der='',vu=0;
+ try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotFoundError'};const[f,d]=await Promise.all([navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}}),lire13()]);if(!cam.open||opt!=o){f.getTracks().forEach(t=>t.stop());return}
+  flux=f;vid.srcObject=f;await vid.play();e.textContent='Place le code-barres dans le cadre.';const p=f.getVideoTracks()[0],L=$('#lampe');if(p.getCapabilities?.().torch){L.hidden=false;let on=false;L.onclick=()=>{on=!on;p.applyConstraints({advanced:[{torch:on}]});L.setAttribute('aria-pressed',on)}}
+  while(flux===f&&cam.open){const R=await d.detect(vid).catch(()=>[]),c=R.map(r=>isbn(r.rawValue)?.ok||(lireCode(r.rawValue).livre||o.tous?r.rawValue:'')).find(Boolean),t=performance.now();
+   if(c&&(c!=der||t-vu>1300)){navigator.vibrate?.(80);bip();cam.classList.remove('flash');void cam.offsetWidth;cam.classList.add('flash');
+    if(!o.continu){e.textContent='Code-barres lu !';await new Promise(r=>setTimeout(r,380));if(!cam.open)return;cam.close();return o.lu(c)}
+    e.textContent=await o.lu(c)||'Code-barres lu !'}
+   if(c){der=c;vu=t}await new Promise(r=>setTimeout(r,160))}
+ }catch(x){cam.classList.add('sans');e.textContent=x.name=='NotAllowedError'?"L'accès à l'appareil photo est refusé. Autorise-le dans le navigateur, ou tape l'ISBN.":x.name=='NotFoundError'||x.name=='OverconstrainedError'?"Pas d'appareil photo ici. Tape l'ISBN imprimé au dos du livre.":x.message||'Le scanner ne démarre pas.';$('#ca-q').focus()}}
+const fermerScanner=()=>cam?.open&&cam.close();
+
+/* ---------- Ajouts à la base (base/06-boutique.sql) : tant qu'ils n'y sont pas, leurs fonctions restent cachées ---------- */
+const cote=new Map,reassort=new Map,depots=new Map;let plus=false,canal=null;
+async function complement(){if(!TV.equipe){plus=false;cote.clear();reassort.clear();depots.clear();return emettre('plus')}
+ const[a,b,c]=await Promise.all([sb.from('reservations').select('*').is('fini_le',null).order('cree_le'),sb.from('reassort').select('*'),sb.from('stock_prive').select('stock_id,depot').not('depot','is',null)]);
+ if(a.error||b.error){if(a.error?.code||b.error?.code)plus=false;return emettre('plus')}
+ plus=true;cote.clear();for(const r of a.data)cote.set(r.id,r);reassort.clear();for(const r of b.data)reassort.set(r.livre_id,r);depots.clear();for(const d of c.data||[])depots.set(d.stock_id,d.depot);emettre('plus');
+ /* Canal à part : demander une table absente couperait tout le direct */
+ if(!canal){canal=sb.channel('boutique');for(const t of['reservations','reassort'])canal.on('postgres_changes',{event:'*',schema:'public',table:t},()=>emettre('boutique'));canal.subscribe()}}
+on('session',complement);let tp;on('boutique',()=>{clearTimeout(tp);tp=setTimeout(complement,150)});
+
+/* ---------- Vendre ---------- */
+const absente=e=>e?.code=='PGRST202'||/could not find the function/i.test(e?.message||'');
+const relireLignes=async I=>{const L=ok(await sb.from('stock').select('*').in('id',I));for(const i of I)if(!L.some(s=>s.id==i))stock.delete(i);for(const s of L)stock.set(s.id,s);emettre('livres')};
+/* L = [{stock, livre, etat, q, prix, reservation}]. Tout passe ou rien ne bouge. Renvoie de quoi annuler */
+async function vendre(L,force=false){const P={id:crypto.randomUUID(),le:new Date().toISOString(),lignes:L.map(({stock,livre,etat,q,prix,reservation})=>({stock,livre,etat,q,prix:prix??null,reservation:reservation||null}))};return envoyer(P,force)}
+async function envoyer(P,force){const r=await sb.rpc('vendre_panier',{p_panier:P.id,p_lignes:P.lignes,p_le:P.le,p_force:force});let V={panier:P.id};
+ if(absente(r.error)){V={ventes:[]};for(const x of P.lignes){const s=stock.get(x.stock),manque=x.q-(s?.quantite??0);if(manque>0){if(!force)throw new Error("Il n'y a plus assez d'exemplaires.");ok(await sb.rpc('ajuster_stock',{p_stock:x.stock,p_delta:manque,p_motif:'correction'}))}
+   const v=ok(await sb.rpc('vendre',{p_stock:x.stock,p_quantite:x.q}));V.ventes.push(v);if(x.prix!=null&&x.prix!=s?.prix_vente&&(V.remis||={})&&(V.remis[v]=[s?.prix_vente??null,prive.get(x.stock)??null]))ok(await sb.rpc('corriger_vente',{p_vente:v,p_prix_vente:x.prix,p_prix_achat:prive.get(x.stock)??null}))}}
+ else ok(r);
+ await relireLignes([...new Set(P.lignes.map(x=>x.stock))]).catch(()=>{});if(P.lignes.some(x=>x.reservation))emettre('boutique');return V}
+async function annulerVente(V,I=[]){if(V.panier)ok(await sb.rpc('annuler_panier',{p_panier:V.panier}));else for(const v of V.ventes){const n=V.remis?.[v];/* au prix normal d'abord : l'article revient dans sa ligne */if(n)ok(await sb.rpc('corriger_vente',{p_vente:v,p_prix_vente:n[0],p_prix_achat:n[1]}));ok(await sb.rpc('annuler_vente',{p_vente:v,p_remettre:true}))}if(I.length)await relireLignes(I).catch(()=>{});emettre('boutique')}
+
+/* La vente en cours : gardée sur cet appareil, même si on change de page */
+let panier=[];try{panier=JSON.parse(localStorage.getItem('tv-panier'))||[]}catch(e){}
+const garderPanier=()=>{try{localStorage.setItem('tv-panier',JSON.stringify(panier))}catch(e){}emettre('panier')};
+addEventListener('storage',e=>{if(e.key=='tv-panier'){try{panier=JSON.parse(e.newValue)||[]}catch(x){panier=[]}emettre('panier')}});
+/* Ajoute une ligne de stock à la vente en cours */
+function auPanier(s,q=1,reservation=null){const x=panier.find(x=>x.stock==s.id&&(!reservation||x.reservation==reservation||!x.reservation));if(x){x.q=Math.min(999,x.q+q);if(reservation)x.reservation=reservation}else panier.push({stock:s.id,livre:s.livre_id,etat:s.etat,q,prix:s.prix_vente,reservation});garderPanier()}
+const comptePanier=()=>panier.reduce((a,x)=>({n:a.n+x.q,t:a.t+x.q*(x.prix||0),sans:a.sans+(x.prix==null?1:0)}),{n:0,t:0,sans:0});
+
+/* ---------- Sauvegarde : toute la base dans un fichier, rangé sur cet ordinateur ---------- */
+async function sauvegarder(){const T={livres:'id',stock:'id',editeurs:'nom',vans:'id',stock_prive:'stock_id',mouvements:'id',...(plus?{reservations:'id',reassort:'livre_id',rachats:'id'}:{})},D={};
+ for(const t in T)D[t]=await TV.tout(t,T[t]);const d=new Date,p=n=>String(n).padStart(2,'0'),jour=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({site:'MAMA VROOMETTE',fait_le:d.toISOString(),tables:D})],{type:'application/json'}));a.download=`sauvegarde-mama-vroomette-${jour}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ try{localStorage.setItem('tv-sauvegarde',d.toISOString())}catch(e){}return{livres:D.livres.length,ventes:D.mouvements.filter(m=>m.motif=='vente').length}}
+const derniereSauvegarde=()=>{let d=null;try{d=localStorage.getItem('tv-sauvegarde')}catch(e){}if(!d)return'Jamais faite sur cet appareil';const j=Math.floor((Date.now()-new Date(d))/864e5);return j<1?"Faite aujourd'hui":j==1?'Faite hier':`Faite il y a ${j} jours`};
+document.addEventListener('click',async e=>{if(!e.target.closest('#sauver'))return;try{TV.dire('Sauvegarde en cours…');const r=await sauvegarder();TV.dire(`Sauvegarde téléchargée : ${pl(r.livres,'titre')} et ${pl(r.ventes,'vente')}.`)}catch(x){TV.rate(x)}});
+
+Object.assign(TV,{ETATS,isbn,cle13,chiffres,codeLigne,lireCode,bip,scanner,fermerScanner,cote,reassort,depots,complement,vendre,annulerVente,auPanier,garderPanier,comptePanier,relireLignes,sauvegarder,derniereSauvegarde,absente});
+Object.defineProperties(TV,{plus:{get:()=>plus},panier:{get:()=>panier,set:v=>{panier=v;garderPanier()}}});
+if(TV.equipe)complement();
+})();
