@@ -184,9 +184,9 @@
     "livre_id": "3559845f-3491-47d9-a6ef-a1b1072e7cad",
     "lieu": "van",
     "etat": "neuf",
-    "quantite": 1,
+    "quantite": 0,
     "prix_vente": 750,
-    "modifie_le": "2026-12-17T00:00:36.764356+00:00"
+    "modifie_le": "2026-12-17T13:59:42.008338+00:00"
   },
   {
     "id": "b3af8ea9-dc7d-437c-8e38-1021b45bd569",
@@ -204,7 +204,7 @@
     "etat": "neuf",
     "quantite": 1,
     "prix_vente": 2150,
-    "modifie_le": "2026-12-17T03:13:55.418341+00:00"
+    "modifie_le": "2026-12-17T11:18:37.395428+00:00"
   },
   {
     "id": "b67ed035-ec67-4afa-b4e2-48c78bc56495",
@@ -315,13 +315,22 @@
     "modifie_le": "2026-12-17T02:57:05.542889+00:00"
   },
   {
+    "id": "d4eecec2-be3c-4f3a-b8d8-c1a7416d807c",
+    "livre_id": "1b482273-55ce-4c00-a620-b2fd5ce2a78a",
+    "lieu": "van",
+    "etat": "neuf",
+    "quantite": 1,
+    "prix_vente": 999,
+    "modifie_le": "2026-12-17T13:31:58.119999+00:00"
+  },
+  {
     "id": "e26a0acb-1acd-4576-9e6d-e845a88ec35d",
     "livre_id": "bc7b2ae4-559a-4d63-bf76-ddffe7dc15ca",
     "lieu": "van",
     "etat": "neuf",
-    "quantite": 1,
+    "quantite": 0,
     "prix_vente": null,
-    "modifie_le": "2026-12-17T01:43:28.916812+00:00"
+    "modifie_le": "2026-12-17T13:59:02.12421+00:00"
   },
   {
     "id": "eecaf1b1-8a40-45f5-b1c9-7da90ab80909",
