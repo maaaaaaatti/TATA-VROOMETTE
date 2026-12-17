@@ -17,7 +17,7 @@ async function envoyer(){if(occupe||!attente.length)return;occupe=true;TV.emettr
 const modifier=fn=>TV.exiger(()=>{appliquer(fn);attente.push(fn);envoyer()});
 /* Sans réseau : la dernière copie des plans */
 async function deCopie(){if(pret)return;const c=await TV.coffre.lire('vans');if(!c||pret)return;for(const v of c)V.set(v.id,v);if(!V.get(ref))ref=1;pret=true;calculer()}TV.on('reseau',ok=>ok||deCopie());setTimeout(deCopie,2500);
-async function lire(){const{data,error}=await sb.from('vans').select('*').order('id');if(error)return deCopie();TV.coffre.garder('vans',data);for(const v of data)if(!attente.length||v.id!=ref)V.set(v.id,v);if(!V.get(ref))ref=1;pret=true;calculer()}
+async function lire(){const{data,error}=await sb.from('vans').select('*').order('id');if(error)return deCopie();TV.coffre.garder('vans',data);for(const v of data)if((!attente.length&&!occupe||v.id!=ref)&&!(v.version<V.get(v.id)?.version))V.set(v.id,v);if(!V.get(ref))ref=1;pret=true;calculer()}
 async function recu(id){if(!id)return lire();if(occupe||attente.length)return;const{data:r}=await sb.from('vans').select('*').eq('id',id).maybeSingle();if(r&&!(r.version<=V.get(id)?.version)&&!attente.length){V.set(id,r);if(id==ref)calculer()}}
 addEventListener('beforeunload',e=>{if(attente.length)e.preventDefault()});TV.on('vans',recu);TV.on('livres',()=>pret&&calculer());lire();
 /* Premier rayon qui accepte ce livre */
