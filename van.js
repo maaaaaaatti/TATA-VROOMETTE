@@ -51,7 +51,7 @@ function bilan(){const v=S.v,P=S.items.map(o=>[o,kgOf(o)]),w=P.filter(([o])=>o.z
   if(doorBlock(o))dis(1,o,o.zo=='ext'?`« ${o.n} » bloque le passage de la porte latérale.`:`« ${o.n} » gêne la porte latérale.`,'Décale-le.');
   if(!cote(o)&&o.y>.5&&!T[o.t].up&&![...S.items.filter(q=>!cote(q)),...arches()].some(q=>{const b=bb(q);return q!==o&&Math.abs(b.y1-p.y0)<1&&ov(p,b,'x')&&ov(p,b,'z')}))dis(1,o,`« ${o.n} » est en hauteur, sans rien dessous.`,'Pense à le fixer à la paroi.');
   if(o.t=='biblio'){const c=calc(o);if(c.len>90)dis(1,o,`Les planches de « ${o.n} » sont trop longues (${nf(c.len)} cm).`,'Elles vont plier sous les livres.','travee','Ajouter un montant')}}
- for(const z in po)if(po[z]>v.pp)dis(2,S.items.find(o=>o.zo==z),`La porte arrière ${z=='pg'?'gauche':'droite'} porte ${n0(po[z])} kg, pour ${n0(v.pp)} kg prévus.`,"Retire des lignes à l'étagère.");
+ for(const z in po)if(po[z]>v.pp)dis(2,S.items.find(o=>o.zo==z),`La porte arrière côté ${z=='pg'?'conducteur':'passager'} porte ${n0(po[z])} kg, pour ${n0(v.pp)} kg prévus.`,"Retire des lignes à l'étagère.");
  if(kg>v.pay)dis(2,null,`Le van est trop lourd de ${n0(kg-v.pay)} kg.`,'Retire des meubles ou des étagères.');if(kg>150&&(L>.65||L<.35))dis(1,null,`Le poids est surtout à ${L>.5?'gauche':'droite'}.`,'Mets les objets lourds en face, près du sol.');return{kg,ext,po,L,rear,al}}
 
 /* ---------- Scène 3D ---------- */

@@ -5,7 +5,7 @@ const TV_RANGEMENT=(T,E)=>{
 let RG={libre:{van:0,ext:0,encore:0,by:{}},par:{},sec:{},van:{reste:[]},ext:{reste:[]}};
 const MODES={poche:'Tout poche',gf:'Tout grand format',bd:'Tout BD',mixte:'Mixte'};
 /* ---------- Zones : dans le van, dehors, ou accroché à une porte arrière ---------- */
-const SOL=-68,ZONES={van:'Dans le van',ext:'Dehors',pg:'Sur la porte arrière gauche',pd:'Sur la porte arrière droite'};
+const SOL=-68,ZONES={van:'Dans le van',ext:'Dehors',pg:'Sur la porte arrière, côté conducteur',pd:'Sur la porte arrière, côté passager'};
 const cote=o=>o.zo=='pg'?-1:o.zo=='pd'?1:0,basey=o=>o.zo=='ext'?SOL:0,zone=o=>o.zo||'van',entre=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ---------- État ---------- */
