@@ -11,7 +11,7 @@ Le site du van-librairie : aménager le van en 3D, référencer les livres et su
 - **Commandes, retours et dépôts** (`suivi.html`, depuis le menu « ⋯ » de Stock) : livres mis de côté pour quelqu'un (un prénom et une note, rien d'autre), livres à commander par distributeur avec la liste à copier, livres neufs à rendre, livres en dépôt et ce qui est dû à chacun.
 - **Rayons** (`rayons.html`) : les bibliothèques vues de face. On choisit un rayon et on glisse sur les cases ; on choisit aussi les livres des présentoirs, qu'ils soient rangés dans le van ou dehors. Les meubles sont sur deux lignes qui défilent de côté : à l'intérieur, puis à l'extérieur (portes arrière d'abord, meubles posés dehors ensuite). Au-dessus de chacun : son nom, sa place en mots et sur un petit plan du van.
 - **Van 3D** (`van.html`, ouvert depuis Rayons) : aménager les 10 vans partagés, dedans, dehors et sur les portes arrière.
-- **Ventes** (`ventes.html`) : historique et totaux par jour, semaine, mois ou année (équipe seulement).
+- **Ventes** (`ventes.html`) : historique et totaux par jour, semaine, mois ou année (équipe seulement). S'ouvre sur aujourd'hui. Montre aussi les livres les plus vendus et ceux qui dorment depuis six mois.
 
 **Sans réseau**, le site s'ouvre quand même : il garde une copie du stock, des plans et des couvertures dans le navigateur. On peut chercher et vendre ; les ventes attendent sur l'appareil et partent toutes seules au retour du réseau, une seule fois chacune (il faut pour cela `base/06-boutique.sql`). Sur tablette ou téléphone, « Mettre une icône sur cet appareil » (menu du compte) l'installe comme une application.
 
