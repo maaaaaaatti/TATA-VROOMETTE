@@ -69,7 +69,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3) var(--s7)
 /* Mot de passe : l'œil est dans le champ */
 .secret{position:relative}.secret button{position:absolute;right:4px;bottom:3px}
 /* ---------- Téléphone : les quatre pages en bas, sous le pouce ---------- */
-@media(max-width:1000px){.tete{grid-template-columns:auto 1fr auto}.tete nav{justify-content:center}}@media(max-width:900px){.tete nav a .ico{display:none}.tete nav a{padding:0 var(--s4)}}
+@media(max-width:1200px){.tete{grid-template-columns:auto 1fr auto}.tete nav{justify-content:center}}@media(max-width:900px){.tete nav a .ico{display:none}.tete nav a{padding:0 var(--s4)}}
 @media(max-width:700px){body{padding-bottom:calc(var(--nav-phone) + env(safe-area-inset-bottom))}.tete{display:flex;justify-content:space-between;padding:var(--s3) var(--pad)}
 .tete nav{position:fixed;inset:auto 0 0;z-index:9;justify-content:space-around;background:var(--card);border-top:var(--b) solid var(--line);padding:5px 8px calc(5px + env(safe-area-inset-bottom))}.tete nav a{flex:1;flex-direction:column;justify-content:center;gap:2px;padding:4px 0;min-height:56px;font-size:var(--t-xs)}.tete nav a .ico{display:block}
 #toast{bottom:calc(var(--nav-phone) + 14px)}dialog{padding-inline:var(--s7)}.wh{margin-inline:calc(-1*var(--s7));padding-inline:var(--s7) var(--s5)}.pied{margin-inline:calc(-1*var(--s7));padding-inline:var(--s7)}h2{font-size:24px}}
@@ -86,3 +86,4 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3) var(--s7)
 #daide h3{margin:var(--s8) 0 var(--s5);padding-top:var(--s6);border-top:var(--b) solid var(--line)}
 html{-webkit-tap-highlight-color:transparent}
 .compte #aide{flex:none;min-width:var(--h-small)}
+@media(max-width:1400px){[data-texte="tres-grand"] .tete{grid-template-columns:auto 1fr auto}[data-texte="tres-grand"] .tete nav{justify-content:center}}
