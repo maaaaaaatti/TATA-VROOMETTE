@@ -80,6 +80,12 @@ function trouver(q,L,livre=x=>x){const T=norm(q).split(' ').filter(Boolean),U=T.
   if(absent&&colle.length>4&&l.colle.includes(colle)){absent=0;s=2}if(absent>(M.length>2?1:0))continue;const c=l.colle;R.push({x,s:s+absent*8-(c.startsWith(colle)?1:0)+Math.min(1,Math.max(0,c.length-colle.length)/40),net:!absent&&!faute})}
  const net=R.filter(r=>r.net);return{L:(net.length?net:R).sort((a,b)=>a.s-b.s).map(r=>r.x),approx:!net.length&&R.length>0}}
 
+/* ---------- Nouvelle version du site : un onglet resté ouvert garde l'ancienne, on le signale ---------- */
+const version=t=>+(t.match(/commun\.js\?v=(\d+)/)?.[1]||0),ici=version(document.documentElement.innerHTML);let vu=0;
+async function nouvelleVersion(){if(document.hidden||$('#maj')||Date.now()-vu<60000)return;vu=Date.now();try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok||version(await r.text())<=ici)return;
+ const d=document.createElement('div');d.id='maj';d.setAttribute('role','status');d.innerHTML='Nouvelle version du site <button type="button">Mettre à jour</button>';d.querySelector('button').onclick=async()=>{await fetch(location.pathname,{cache:'reload'}).catch(()=>{});location.reload()};$('.tete').after(d)}catch(e){}}
+document.addEventListener('visibilitychange',nouvelleVersion);setInterval(nouvelleVersion,180000);
+
 /* ---------- Livres et stock, gardés à jour en direct ---------- */
 const livres=new Map,stock=new Map,editeurs=new Map,prive=new Map,etat={pret:false,erreur:null,quand:0};
 const STD={poche:{h:180,w:110,e:20,g:200},gf:{h:240,w:155,e:25,g:450},bd:{h:300,w:230,e:12,g:550}};

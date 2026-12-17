@@ -32,6 +32,7 @@ dialog{border:0;border-radius:var(--r-window);box-shadow:var(--shadow-window);pa
 dialog::backdrop{background:var(--backdrop)}dialog h2{font-size:var(--t-h2s);margin:0 0 var(--s3)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s7)}
 #toast{position:fixed;z-index:30;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s6);width:max-content;max-width:calc(100vw - 32px);background:var(--toast-bg);color:var(--toast-ink);padding:var(--s4) var(--s6);border-radius:var(--r-control);box-shadow:var(--shadow-toast);font-size:var(--t-note)}
+#maj{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s3) var(--s6);padding:var(--s3) var(--pad);background:var(--toast-bg);color:var(--toast-ink);font-weight:var(--w-strong)}#maj button{background:none;color:inherit;border-color:currentColor}
 #toast button{flex:none;background:none;border-color:currentColor;font-weight:var(--w-strong)}
 @media(max-width:860px){.tete nav a{padding:0 var(--s4)}.tete nav a .ico{display:none}}
 /* Téléphone : les quatre pages en bas, sous le pouce */
