@@ -60,8 +60,8 @@ function lots(ext){const X=exposes(ext),R=[];for(const s of TV.stock.values()){i
 const libs=ext=>E.S.items.filter(o=>o.t=='biblio'&&(o.zo=='ext')==ext);
 /* Pose dans une case les livres qui y tiennent vraiment ; renvoie le nombre posé */
 function verser(c,q,ok){const prof=(c.o.d-.5)/c.rows+.2;let n=0;for(const g of c.sg)for(const b of q){if(!b.r||!ok(b)||b.h>c.h-.3||b.w>prof)continue;const m=Math.min(b.r,Math.floor((g.x1-g.x)/b.e+1e-6));if(m<1)break;c.mis.push({b,n:m,x:g.x,z:g.z});g.x+=m*b.e;b.r-=m;n+=m}return n}
-/* Combien de livres une case peut encore recevoir, au format de sa ligne (ou au format demandé par le rayon) */
-function possible(k,s){const f=!s||!s.f.length||s.f.includes(k.k)?k.k:['bd','gf','poche'].find(f=>s.f.includes(f)&&F(f).h<=k.h-.3&&F(f).w<=(k.o.d-.5)/k.rows+.2);return f&&F(f).e?{f,n:k.sg.reduce((a,g)=>a+Math.max(0,Math.floor((g.x1-g.x)/F(f).e+1e-6)),0)}:{f:k.k,n:0}}
+/* Combien de livres une case peut encore recevoir : au format demandé par le rayon s'il tient, sinon à celui de la ligne */
+function possible(k,s){const f=!s||!s.f.length||s.f.includes(k.k)?k.k:['bd','gf','poche'].find(f=>s.f.includes(f)&&F(f).h<=k.h-.3&&F(f).w<=(k.o.d-.5)/k.rows+.2)||k.k;return F(f).e?{f,n:k.sg.reduce((a,g)=>a+Math.max(0,Math.floor((g.x1-g.x)/F(f).e+1e-6)),0)}:{f:k.k,n:0}}
 const vierge=()=>({van:0,ext:0,encore:0,by:{}}),compte=(c,k,n,ext)=>{c[ext?'ext':'van']+=n;if(n)c.by[k]=(c.by[k]||0)+n};
 function ranger(){RG={libre:vierge(),par:{},sec:{},van:{q:0,ok:0,sans:0,kg:0,cm:0,tot:0,reste:[]},ext:{q:0,ok:0,sans:0,kg:0,cm:0,tot:0,reste:[]}};for(const s of E.S.sec)RG.sec[s.id]={q:0,ok:0,cm:0,n:0,reste:[],cap:vierge()};
  for(const ext of[false,true]){const z=RG[ext?'ext':'van'],L=lots(ext),C=[];for(const o of libs(ext)){const c=calc(o);RG.par[o.id]={N:0,kg:0,cases:c.cases};C.push(...[...c.cases].sort((a,b)=>a.b-b.b||b.i-a.i))}
