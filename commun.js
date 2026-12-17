@@ -86,8 +86,8 @@ const STD={poche:{h:180,w:110,e:20,g:200},gf:{h:240,w:155,e:25,g:450},bd:{h:300,
 /* Dimensions d'un livre en cm et kg ; à défaut, celles de son format */
 const mesures=l=>{if(l.type=='produit')return{h:20,w:16,e:1,kg:.2};const s=STD[l.format]||STD.poche;return{h:(l.hauteur_mm||s.h)/10,w:(l.largeur_mm||s.w)/10,e:(l.epaisseur_mm||s.e)/10,kg:(l.poids_g||s.g)/1000}};
 const preparer=l=>{const a=(l.auteurs||'').split(',')[0].trim().split(/\s+/);l.cle=norm(a[a.length-1])+' '+norm(l.titre);l.txt=norm([l.titre,l.auteurs,l.editeur,l.collection,l.genre,(l.styles||[]).join(' '),l.isbn].join(' '));l.mots=[...new Set(l.txt.split(' '))];l.colle=norm(l.titre).split(' ').filter(w=>!VIDES.has(w)).join('');return l};
-/* Couverture : image choisie, puis BnF, puis Open Library ; sinon le titre sur fond neutre */
-const bonne={},sources=l=>[l.couverture,l.type=='produit'?'':l.ark?`https://catalogue.bnf.fr/couverture?&appName=NE&idArk=${encodeURI(l.ark)}&couverture=1`:'',l.isbn?`https://covers.openlibrary.org/b/isbn/${l.isbn}-M.jpg?default=false`:''].filter(Boolean);
+/* Couverture : celle rangée chez nous, sinon Open Library, sinon le titre. Jamais la BnF : 1 Mo par image, et elle bloque */
+const bonne={},sources=l=>[l.couverture,l.isbn?`https://covers.openlibrary.org/b/isbn/${l.isbn}-M.jpg?default=false`:''].filter(Boolean);
 function couv(l,lm,hm,k){const m=mesures(l),e=k||Math.min(lm/m.w,hm/m.h),S=sources(l),i=bonne[S[0]]??0;return`<span class="couv" style="width:${Math.round(m.w*e)}px;height:${Math.round(m.h*e)}px"><span aria-hidden="true">${esc(l.titre)}</span>${i<S.length?`<img alt="" loading="lazy" decoding="async" data-i="${i}" data-s="${esc(JSON.stringify(S))}" src="${esc(S[i])}">`:''}</span>`}
 function suivante(g){const S=JSON.parse(g.dataset.s),i=+g.dataset.i+1;bonne[S[0]]=i;if(i<S.length){g.dataset.i=i;g.src=S[i]}else g.remove()}
 document.addEventListener('error',e=>{if(e.target.dataset?.s)suivante(e.target)},true);

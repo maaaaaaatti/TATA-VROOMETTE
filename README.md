@@ -42,7 +42,8 @@ La place d'un livre est calculée : par rayon, puis format, puis auteur. Son ray
 | `tableur.js` | Export Excel |
 | `rangement.js` | Plan d'un van, capacité et place de chaque livre (utilisé par Stock, Rayons et Van 3D) |
 | `livres.js`, `livres.css` | Recherche BnF, fiches, stock, scanner, export |
-| `base/01-creation.sql`, `base/02-stock-et-vans.sql`, `base/03-ventes.sql`, `base/04-produits.sql` | La base, à lancer dans cet ordre sur un projet Supabase neuf |
+| `base/01-creation.sql`, `base/02-stock-et-vans.sql`, `base/03-ventes.sql`, `base/04-produits.sql`, `base/05-catalogue.sql` |
+| `base/fonctions/catalogue.ts` | Fonction Supabase « catalogue » : interroge la BnF une seule fois par question, et récupère les couvertures | La base, à lancer dans cet ordre sur un projet Supabase neuf |
 | `.github/workflows/sauvegarde.yml` | Copie de la base deux fois par jour dans la branche `sauvegardes` |
 | `lib/`, `polices/` | Bibliothèques et polices hébergées ici, sans service tiers ([licences](lib/LICENCES.txt)) |
 
