@@ -166,6 +166,9 @@ const corriger=(fn,mot,neuf)=>{const a=manquants().reduce((a,r)=>a+r.n,0);if(dia
 const parGenre=R=>{const M=new Map;for(const r of R)M.set(r[0],(M.get(r[0])||0)+r[1]);return[...M].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr')).map(x=>x[0]).slice(0,30)};/* les plus fournis d'abord : ils se rangent mieux */
 const creer=(S,G)=>G.map(g=>{const id=Math.max(0,...S.sec.map(s=>s.id))+1,s={id,n:g,c:PAL.find(c=>!S.sec.some(s=>s.c==c))||PAL[id%PAL.length],g:[g],st:[],ed:[],f:[],et:[],li:[]};S.sec.push(s);return s});
 
+/* Avant un geste qui change beaucoup de choses : dire ce qui va se passer. Inutile si aucune case n'est encore choisie */
+let suite_=null;const expliquer=(titre,texte,bouton,fn)=>{if(!P.S.items.some(o=>o.cs?.some(l=>l.some(Boolean))))return fn();suite_=fn;ouvrir(`${haut(titre,'di-t')}<p>${texte}</p><p>Le stock ne change pas, et tu pourras annuler.</p><div class="pied"><button type="button" data-ferme>Ne rien changer</button><button type="button" class="pri" data-a="daccord">${bouton}</button></div>`)};
+
 /* ---------- Boutons ---------- */
 const A={
  case:v=>voirCase(...lire(v)),plusface:v=>{if(avale)return;tel()&&!dia.open?voirCase(...lire(v)):ajouterFace(v)},face:(v,b)=>{if(avale)return;tel()&&!dia.open?voirCase(...lire(v)):voirFace(v,b.dataset.l)},
@@ -182,7 +185,8 @@ const A={
  changer:(_,b)=>pop(b,`${P.S.sec.map(s=>`<button type="button" data-a="mettre" data-v="${s.id}" style="--c:${s.c}"><i class="pot"></i>${esc(s.n)}</button>`).join('')}<button type="button" data-a="mettre" data-v="0">${ico('gomme')}Sans rayon</button>${P.S.sec.length?'':`<button type="button" data-a="nouveau">${ico('plus')}Nouveau rayon</button>`}`),
  mettre:s=>{const[o,i,b]=ouverte;dia.close();poser(o,[[i,b]],+s,1)},
  monter:id=>{dia.close();faire(S=>{const i=S.sec.findIndex(s=>s.id==id);if(i>0)S.sec.unshift(S.sec.splice(i,1)[0])},'Ce rayon choisit ses livres en premier.')},
- supprimer:id=>{const n=rayon(+id).n;dia.close();pin=null;faire(S=>{S.sec=S.sec.filter(s=>s.id!=id)},`Rayon « ${n} » supprimé.`)},
+ supprimer:id=>{const r=rayon(+id);suite_=()=>A.supprimer2(id);ouvrir(`${haut(`Supprimer le rayon « ${esc(r.n)} » ?`,'di-t')}<p>Ses cases seront libres. Ses livres restent dans le stock ; ils iront dans un autre rayon qui leur va, ou dans « Livres sans place ».</p><div class="pied"><button type="button" data-ferme>Garder</button><button type="button" class="pri grave" data-a="daccord">Supprimer</button></div>`)},
+ supprimer2:id=>{const n=rayon(+id).n;dia.close();pin=null;faire(S=>{S.sec=S.sec.filter(s=>s.id!=id)},`Rayon « ${n} » supprimé.`)},
  inventaire:()=>location.href='inventaire.html',
  outils:(_,b)=>pop(b,`<button type="button" data-a="inventaire">${ico('liste')}Faire l'inventaire</button><button type="button" data-a="adapter">${ico('regle')}Adapter la hauteur des lignes</button><button type="button" class="grave" data-a="vider">${ico('corbeille')}Vider toutes les cases</button>`),
  vider:()=>ouvrir(`${haut('Vider toutes les cases ?','di-t')}<p>Les rayons restent dans la liste, mais ne sont plus posés nulle part. Les cases en présentation redeviennent normales. Le stock ne change pas.</p><div class="pied"><button type="button" data-ferme>Garder</button><button type="button" class="pri grave" data-a="vider2">Vider</button></div>`),
@@ -192,7 +196,9 @@ const A={
  caser:()=>{const I=new Set(manquants().filter(r=>r.p=='aucune case pour ce rayon').map(r=>r.s));corriger((S,R)=>{for(const s of S.sec)if(I.has(s.id))R.attribuer(s,0)},'Cases trouvées.')},
  agrandir:()=>{const I=new Set(manquants().filter(r=>r.p=='plus de place de face').map(r=>r.s));corriger((S,R)=>{for(const s of S.sec)if(I.has(s.id))R.attribuer(s,0)},'Cases ajoutées.')},
  meubler:()=>{location.href=`van.html#van=${P.ref}&ajouter=biblio`},
- ranger:()=>corriger((S,R)=>R.toutRanger(),'Tout est rangé.'),adapter:()=>corriger((S,R)=>{R.adapter();R.toutRanger()},'Lignes adaptées aux livres.')};
+ ranger:()=>expliquer('Ranger tout seul ?','Le site choisit lui-même les cases de chaque rayon, selon la place qu\'il faut à ses livres. Les cases que tu as choisies vont changer.','Ranger tout seul',()=>corriger((S,R)=>R.toutRanger(),'Tout est rangé.')),
+ adapter:()=>expliquer('Adapter la hauteur des lignes ?','Le site règle la hauteur des lignes de tes bibliothèques pour que tous les livres tiennent, puis range tout. Il faudra déplacer les planches de la même façon dans le van.','Adapter les lignes',()=>corriger((S,R)=>{R.adapter();R.toutRanger()},'Lignes adaptées aux livres.')),
+ daccord:()=>{const f=suite_;suite_=null;f?.()}};
 document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){const v=+p.dataset.p;pin=pin===v?null:v;return dessiner()}const b=e.target.closest('[data-a]');if(b&&pin!==null&&b.closest('#plan .case'))return;if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v,b)});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&pin!==null&&!dia.open){vise=null;pin=null;dessiner()}if((e.ctrlKey||e.metaKey)&&e.key=='z'&&!dia.open&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();annuler()}});
 $('#ref').onchange=e=>{pile=[];pin=null;P.ref=e.target.value};let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{cherche=e.target.value.trim();dessiner();const b=$('.bulle'),r=b?.getBoundingClientRect();if(r&&(r.top<60||r.bottom>innerHeight-60||r.left<0||r.right>innerWidth))b.scrollIntoView({block:'center',inline:'center'})},150)};

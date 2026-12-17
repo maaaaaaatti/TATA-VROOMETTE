@@ -49,6 +49,7 @@ La place d'un livre est calculée : par rayon, puis format, puis auteur. Son ray
 | `commun.js`, `commun.css` | Connexion, données en direct, style partagé |
 | `etagere.js`, `etagere.css` | Le dessin d'une bibliothèque vue de face (Rayons et Van 3D) |
 | `rayons.js`, `rayons.css` | La mise en rayon en 2D et les présentoirs |
+| `aide.js` | Les textes du bouton « Aide », page par page |
 | `boutique.js` | Codes-barres, vente en cours, livres mis de côté, sauvegarde (toutes les pages) |
 | `vendre.js`, `vendre.css` | La page Vendre |
 | `inventaire.html`, `inventaire.js` | L'inventaire |
