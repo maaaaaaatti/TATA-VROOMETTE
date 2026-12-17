@@ -67,10 +67,10 @@
   --leading-text:1.45; --leading-title:1.12;
   --title-case:none;            /* uppercase, capitalize… */
   --title-spacing:-.022em;      /* letter spacing of titles */
-  --t-tiny:calc(11px*var(--text-scale));
-  --t-xs:calc(13px*var(--text-scale));
-  --t-sm:calc(15px*var(--text-scale));
-  --t-label:calc(15px*var(--text-scale));
+  --t-tiny:calc(12px*var(--text-scale));
+  --t-xs:calc(14px*var(--text-scale));
+  --t-sm:calc(16px*var(--text-scale));
+  --t-label:calc(16px*var(--text-scale));
   --t-note:calc(16px*var(--text-scale));
   --t-text:calc(17px*var(--text-scale));
   --t-strong:calc(18px*var(--text-scale));
@@ -136,3 +136,7 @@
 /* Browsers without squircles: smaller round corners that look the same */
 @supports not (corner-shape:squircle){:root{--round:.62}}
 @media(max-width:700px){:root{--pad:16px;--cover-w:48px}}
+
+/* ---------- Bigger text, chosen in the account menu (top right) ---------- */
+:root[data-texte="grand"]{--text-scale:1.12;--h-small:48px;--h-control:54px;--h-main:62px;--icon:24px}
+:root[data-texte="tres-grand"]{--text-scale:1.28;--h-small:54px;--h-control:60px;--h-main:68px;--icon:27px}

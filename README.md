@@ -70,6 +70,8 @@ L'adresse et la clé Supabase dans `commun.js` sont publiques par conception : l
 
 ## Changer l'apparence
 
+Chacun choisit sur son appareil la taille du texte (Normal, Grand, Très grand) et l'affichage clair ou sombre, dans le menu du compte, en haut à droite. Les trois tailles se règlent à la fin de `theme.css`.
+
 Tout est dans `theme.css` : couleurs (claires et sombres), police, tailles, espacements et coins. Les quatre premiers réglages (`--text-scale`, `--space-scale`, `--round`, `--line-scale`) agrandissent ou réduisent tout le site d'un coup. Les coins sont en « squircle » de 25 px dans Chrome et Edge récents, arrondis classiques ailleurs.
 
 Après un changement, augmenter le numéro `?v=` dans les quatre pages pour que les navigateurs prennent la nouvelle version.
