@@ -39,7 +39,7 @@ function bilan(){const R=ecarts(),M=R.filter(r=>r.d<0),T=R.filter(r=>r.d>0),D=R.
  <p class="alerte" id="err" role="alert"></p><div class="fin deux"><button type="button" data-a="reprendre">Continuer à compter</button><button type="button" class="pri" data-a="corriger" id="b-cor">Corriger le stock</button></div>`}`}
 
 function peindre(){const z=$('#page'),id=document.activeElement?.id,pos=document.activeElement?.selectionStart;
- if(!TV.equipe)return z.innerHTML=vide('cadenas',"Réservé à l'équipe","Connecte-toi pour faire l'inventaire.",'<button type="button" class="pri" data-a="entrer">Se connecter</button>');
+ if(!TV.equipe)return z.innerHTML=TV.reserve("Connecte-toi pour faire l'inventaire.");
  if(!TV.etat.pret||!P.pret)return z.innerHTML=TV.etat.erreur?vide('livres','Le stock ne se charge pas',esc(TV.etat.erreur),'<button type="button" class="pri" data-a="recharger">Réessayer</button>'):'<p class="attente">Chargement du stock…</p>';
  if(I&&I.quoi!='tout'&&I.quoi!='produits'&&!meuble(I.quoi))I=null;z.innerHTML=!I?depart():fini?bilan():compter();bouton();if(id){const e=document.getElementById(id);e?.focus({preventScroll:true});if(id=='q')e?.setSelectionRange(pos,pos)}}
 const bouton=()=>{const b=$('#b-cor');if(b){const n=document.querySelectorAll('[data-e]:checked').length;b.textContent=n?`Corriger ${pl(n,'livre')}`:'Ne rien changer'}};

@@ -12,6 +12,8 @@ Le site du van-librairie : aménager le van en 3D, référencer les livres et su
 - **Van 3D** (`van.html`, ouvert depuis Rayons) : aménager les 10 vans partagés, dedans, dehors et sur les portes arrière.
 - **Ventes** (`ventes.html`) : historique et totaux par jour, semaine, mois ou année (équipe seulement).
 
+**Sans réseau**, le site s'ouvre quand même : il garde une copie du stock, des plans et des couvertures dans le navigateur. On peut chercher et vendre ; les ventes attendent sur l'appareil et partent toutes seules au retour du réseau, une seule fois chacune (il faut pour cela `base/06-boutique.sql`). Sur tablette ou téléphone, « Mettre une icône sur cet appareil » (menu du compte) l'installe comme une application.
+
 Il n'y a qu'un stock, sans lieu à régler : c'est l'étagère où un livre est rangé qui dit où il est, dans le van, sur une porte ou dehors. Un rayon remplit d'abord ses cases du van, puis celles de dehors. (La colonne `lieu` de la base n'est plus utilisée ; elle vaut toujours `van`.)
 
 Tout le monde peut consulter. Seul le compte d'équipe peut modifier.
@@ -50,6 +52,7 @@ La place d'un livre est calculée : par rayon, puis format, puis auteur. Son ray
 | `vendre.js`, `vendre.css` | La page Vendre |
 | `inventaire.html`, `inventaire.js` | L'inventaire |
 | `etiquettes.html`, `etiquettes.js`, `occasion.html`, `occasion.js`, `occasion.css` | Étiquettes et rachats d'occasion |
+| `sw.js`, `manifest.webmanifest`, `icones/` | Le site gardé dans le navigateur, et son icône. Un nouveau fichier du site doit être ajouté à la liste de `sw.js` |
 | `plans.js` | Lecture et modification des plans depuis Stock et Rayons |
 | `van.js`, `van.css` | Le van en 3D, les vans partagés |
 | `ventes.html`, `ventes.js` | Historique des ventes, totaux, export (équipe seulement) |

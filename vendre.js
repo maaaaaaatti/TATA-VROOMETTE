@@ -29,7 +29,7 @@ function ligne(x,i){const s=stock.get(x.stock),l=livres.get(x.livre)||{titre:'Ar
  <button type="button" class="nu-b prix" id="x-${i}" data-a="prix" data-v="${i}" aria-label="Changer le prix">${x.prix!=null?`${s&&s.prix_vente!=null&&s.prix_vente!=x.prix?`<s>${euro(s.prix_vente*x.q)}</s>`:''}${euro(x.prix*x.q)}`:'<span class="alerte">Prix ?</span>'}${ico('crayon')}</button></div></div></li>`}
 let recu='';
 function vente(){const z=$('#vente'),id=document.activeElement?.id,y=$('#panier')?.scrollTop||0,ouvert=$('#monnaie')?.open;
- if(!TV.equipe){z.innerHTML=vide('cadenas',"Réservé à l'équipe",'Connecte-toi pour vendre.','<button type="button" class="pri" data-a="entrer">Se connecter</button>');return}
+ if(!TV.equipe){z.innerHTML=TV.reserve('Connecte-toi pour vendre.');return}
  const P=TV.panier,{n,t,sans}=TV.comptePanier();
  z.innerHTML=`<header><h2>La vente</h2>${P.length?`<button type="button" class="nu-b" data-a="vider">Tout enlever</button>`:''}</header>`+(P.length?`<ul class="nu" id="panier">${P.map(ligne).join('')}</ul><footer><p class="total"><span>${pl(n,'article')}</span><b id="total">${euro(t)}</b></p>${sans?`<p class="alerte">${pl(sans,'article')} sans prix.</p>`:''}
  <details class="sect" id="monnaie"${ouvert?' open':''}><summary>Monnaie à rendre<small id="rendu-s"></small></summary><div><div class="billets">${[5,10,20,50].map(v=>`<button type="button" data-a="billet" data-v="${v}">${v} €</button>`).join('')}</div><label for="recu">Le client donne (€)<input id="recu" inputmode="decimal" autocomplete="off" value="${esc(recu)}"></label><p id="rendu" role="status"></p></div></details>

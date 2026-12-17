@@ -3,7 +3,9 @@ const TV=(()=>{
 'use strict';
 // Adresse et clé PUBLIQUES du projet Supabase : seules, elles permettent de lire, pas de modifier.
 // Pour modifier, il faut le compte d'équipe ; ce sont les règles de la base qui le vérifient.
-const sb=supabase.createClient('https://kycqyxdfskqdpygmobbk.supabase.co','sb_publishable_PhgjRFdD2impbrhWUUREKA_43Dll_Xm');
+/* Chaque demande à la base dit au passage si le réseau répond */
+let coupe=false;const reseau=c=>{if(c==coupe)return;coupe=c;emettre('reseau',!c)};
+const sb=supabase.createClient('https://kycqyxdfskqdpygmobbk.supabase.co','sb_publishable_PhgjRFdD2impbrhWUUREKA_43Dll_Xm',{global:{fetch:async(u,o)=>{try{const r=await fetch(u,o);reseau(false);return r}catch(e){if(!o?.signal?.aborted)reseau(true);throw e}}}});
 
 /* ---------- Petits outils ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -51,15 +53,31 @@ const vide=(d,t,p,b='')=>`<div class="vide"><svg class="dessin" viewBox="0 0 132
 /* ---------- Événements entre les fichiers ---------- */
 const ecoute={},on=(e,f)=>(ecoute[e]||=[]).push(f),emettre=(e,x)=>(ecoute[e]||[]).forEach(f=>f(x));
 
+/* ---------- Sans réseau : une copie du stock est gardée dans ce navigateur ---------- */
+const coffre=(()=>{let b;const ouvrir=()=>b||=new Promise((r,e)=>{const q=indexedDB.open('mama-vroomette',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>e(q.error)}),op=(m,f)=>ouvrir().then(d=>new Promise((r,e)=>{const t=d.transaction('kv',m),q=f(t.objectStore('kv'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>e(t.error)}));
+ return{lire:k=>op('readonly',s=>s.get(k)).catch(()=>null),garder:(k,v)=>op('readwrite',s=>s.put(v,k)).catch(()=>{})}})();
+const note_=(k,v)=>{try{v==null?localStorage.removeItem('tv-'+k):localStorage.setItem('tv-'+k,v)}catch(e){}},lu_=k=>{try{return localStorage.getItem('tv-'+k)}catch(e){return null}};
+addEventListener('offline',()=>reseau(true));addEventListener('online',()=>essayer());
+/* Réseau coupé : on réessaie toutes les dix secondes, puis on relit tout */
+const essayer=()=>sb.from('editeurs').select('nom').limit(1).then(()=>{},()=>{});setInterval(()=>coupe&&!document.hidden&&essayer(),10000);
+
 /* ---------- Session : un compte d'équipe, partagé (se déconnecter ne touche que cet appareil) ---------- */
 let equipe=false,apres=null;
+/* Sans réseau, on ne peut rien vérifier : un appareil déjà connecté le reste (la base, elle, vérifie toujours) */
+const dejaEquipe=()=>{try{const i=JSON.parse(localStorage.getItem(sb.auth.storageKey))?.user?.id;return!!i&&lu_('equipe')==i}catch(e){return false}};let attendu=dejaEquipe();
 const apparence=()=>document.documentElement.dataset.theme||'clair';
-function compte(){const c=$('.tete .compte');if(c)c.innerHTML=`<button type="button" class="rond nu-b" id="profil" data-equipe="${equipe}" aria-haspopup="true" aria-label="${equipe?'Compte et affichage':'Affichage'}">${ico(equipe?'profil':'reglage')}</button>${equipe?'':'<button type="button" class="pri" id="entrer">Se connecter</button>'}`}
-function menuCompte(b){pop(b,`${equipe?'<p><b>Équipe connectée</b></p>':''}<div class="seg" role="group" aria-label="Affichage">${[['clair','Clair'],['sombre','Sombre'],['auto','Auto']].map(([k,t])=>`<button type="button" data-garde data-theme-v="${k}" aria-pressed="${apparence()==k}">${t}</button>`).join('')}</div>${equipe?`<button type="button" id="sauver">${ico('tableur')}<span>Télécharger une sauvegarde<small>${TV.derniereSauvegarde?.()||''}</small></span></button><button type="button" id="sortir">${ico('sortir')}Se déconnecter</button>`:''}`)}
+function compte(){const c=$('.tete .compte');if(c)c.innerHTML=`<button type="button" class="rond nu-b" id="profil" data-equipe="${equipe}" aria-haspopup="true" aria-label="${equipe?'Compte et affichage':'Affichage'}">${ico(equipe?'profil':'reglage')}</button>${equipe||attendu?'':'<button type="button" class="pri" id="entrer">Se connecter</button>'}`}
+function menuCompte(b){pop(b,`${equipe?'<p><b>Équipe connectée</b></p>':''}<div class="seg" role="group" aria-label="Affichage">${[['clair','Clair'],['sombre','Sombre'],['auto','Auto']].map(([k,t])=>`<button type="button" data-garde data-theme-v="${k}" aria-pressed="${apparence()==k}">${t}</button>`).join('')}</div>${equipe?`<button type="button" id="sauver">${ico('tableur')}<span>Télécharger une sauvegarde<small>${TV.derniereSauvegarde?.()||''}</small></span></button><button type="button" id="sortir">${ico('sortir')}Se déconnecter</button>`:''}${installer||pomme()?`<button type="button" id="installer">${ico('plus')}Mettre une icône sur cet appareil</button>`:''}`)}
+/* Icône sur l'écran d'accueil : le navigateur propose, sinon on explique (iPhone, iPad) */
+let installer=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e});addEventListener('appinstalled',()=>{installer=null});
+const pomme=()=>/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1&&!navigator.standalone;
+document.addEventListener('click',e=>{if(!e.target.closest('#installer'))return;if(installer){installer.prompt();installer=null;return}const d=document.createElement('dialog');d.setAttribute('aria-labelledby','din-t');d.innerHTML=`${haut('Mettre une icône','din-t')}<div class="pile"><ol class="pas-a-pas"><li>Touche le bouton « Partager » du navigateur (un carré avec une flèche vers le haut).</li><li>Choisis « Sur l'écran d'accueil ».</li><li>Touche « Ajouter ».</li></ol><button type="button" class="pri grand" data-ferme>C'est compris</button></div>`;document.body.append(d);fermable(d);d.onclose=()=>d.remove();d.showModal()});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-theme-v]');if(t){document.documentElement.dataset.theme=t.dataset.themeV;try{localStorage.setItem('tv-apparence',t.dataset.themeV)}catch(x){}for(const b of $$('[data-theme-v]'))b.setAttribute('aria-pressed',b==t);emettre('theme')}if(e.target.closest('#sortir'))sb.auth.signOut({scope:'local'})});
-async function verifier(s){let ok=false;if(s){const{data,error}=await sb.rpc('est_equipe');if(error&&!error.code){setTimeout(async()=>verifier((await sb.auth.getSession()).data.session),4000);return}ok=data===true}
- if(ok===equipe)return;equipe=ok;compte();if(ok)chargerPrive();else prive.clear();emettre('session',ok);const f=apres;apres=null;if(ok&&f)f()}
-sb.auth.onAuthStateChange((e,s)=>{if(e!='TOKEN_REFRESHED')setTimeout(verifier,0,s)});
+let tv;
+async function verifier(s){let ok=false,encore=false;if(s){const{data,error}=await sb.rpc('est_equipe');if(error&&!error.code){encore=true;ok=dejaEquipe()}else{ok=data===true;note_('equipe',ok?s.user.id:null)}}else if(dejaEquipe())encore=ok=true;
+ clearTimeout(tv);if(encore)tv=setTimeout(async()=>verifier((await sb.auth.getSession()).data.session),4000);if(encore&&!ok)return;
+ if(ok===equipe&&!attendu)return;attendu=false;equipe=ok;compte();if(ok)chargerPrive();else prive.clear();emettre('session',ok);const f=apres;apres=null;if(ok&&f)f()}
+sb.auth.onAuthStateChange((e,s)=>{if(e=='SIGNED_OUT')note_('equipe',null);if(e!='TOKEN_REFRESHED')setTimeout(verifier,0,s)});
 function connexion(fn){apres=fn||null;let d=$('#dconnexion');
  if(!d){d=document.createElement('dialog');d.id='dconnexion';d.setAttribute('aria-labelledby','dco-t');
   d.innerHTML=`<form>${haut('Se connecter','dco-t')}<div class="pile"><label for="dco-m">Adresse e-mail<input id="dco-m" type="email" autocomplete="username" required></label>
@@ -116,12 +134,16 @@ function suivante(g){const S=JSON.parse(g.dataset.s),i=+g.dataset.i+1;bonne[S[0]
 document.addEventListener('error',e=>{if(e.target.dataset?.s)suivante(e.target)},true);
 document.addEventListener('load',e=>{const g=e.target;if(g.dataset?.s)g.naturalWidth>20?g.classList.add('vu'):suivante(g)},true);
 async function tout(table,cle='id',egal={}){const R=[];for(;;){const{data,error}=await sb.from(table).select('*').match(egal).order(cle).range(R.length,R.length+999);if(error)throw error;R.push(...data);if(data.length<1000)return R}}
-async function chargerPrive(){try{const P=await tout('stock_prive','stock_id');prive.clear();for(const p of P)prive.set(p.stock_id,p.prix_achat);signaler()}catch(e){}}
-async function charger(){
- try{const[L,S,E]=await Promise.all([tout('livres'),tout('stock'),tout('editeurs','nom')]);
-  livres.clear();for(const l of L)if(!l.retire)livres.set(l.id,preparer(l));stock.clear();for(const s of S)stock.set(s.id,s);editeurs.clear();for(const e of E)editeurs.set(e.nom,e.distributeur);
-  Object.assign(etat,{pret:true,erreur:null,quand:Date.now()})}catch(e){etat.erreur=motif(e)}
+async function chargerPrive(){try{if(coupe)throw 0;const P=await tout('stock_prive','stock_id');prive.clear();for(const p of P)prive.set(p.stock_id,p.prix_achat);signaler()}catch(e){const c=!prive.size&&await coffre.lire('copie');if(c?.prive&&equipe){for(const[k,v]of c.prive)prive.set(k,v);signaler()}}}
+const remplir=(L,S,E)=>{livres.clear();for(const l of L)if(!l.retire)livres.set(l.id,preparer(l));stock.clear();for(const s of S)stock.set(s.id,s);editeurs.clear();for(const e of E)editeurs.set(e.nom,e.distributeur)};
+async function deCopie(){if(etat.pret)return;const c=await coffre.lire('copie');if(etat.pret)return;if(!c){if(coupe){etat.erreur=motif('network');emettre('livres')}return}remplir(c.livres,c.stock,c.editeurs);Object.assign(etat,{pret:true,copie:c.quand});emettre('charge',c.faits||[]);emettre('livres')}
+/* La base d'abord ; si elle tarde ou ne répond pas, la copie gardée ici */
+async function charger(){const lent=etat.pret?0:setTimeout(deCopie,2500);
+ try{const[L,S,E]=await Promise.all([tout('livres'),tout('stock'),tout('editeurs','nom')]);remplir(L,S,E);
+  Object.assign(etat,{pret:true,erreur:null,quand:Date.now(),copie:null});emettre('charge',null)}catch(e){etat.erreur=motif(e);await deCopie()}clearTimeout(lent);
  emettre('livres')}
+let tcop;const copier=()=>{clearTimeout(tcop);tcop=setTimeout(()=>etat.pret&&coffre.garder('copie',{quand:etat.copie||etat.quand,livres:[...livres.values()].map(({cle,txt,mots,colle,...l})=>l),stock:[...stock.values()],editeurs:[...editeurs].map(([nom,distributeur])=>({nom,distributeur})),prive:equipe?[...prive]:null,faits:(TV.file?.()||[]).map(p=>p.id)}),1200)};
+on('livres',copier);on('session',copier);on('reseau',ok=>{if(!ok){deCopie();if(equipe&&!prive.size)chargerPrive()}else{etat.quand=Date.now();charger();if(equipe)chargerPrive();emettre('vans',0)}});
 let st;const signaler=()=>{clearTimeout(st);st=setTimeout(emettre,120,'livres')};
 /* Applique une ligne reçue de la base (la sienne ou celle d'un collègue) */
 function recu(table,r){if(!r)return;if(table=='livres')r.retire?livres.delete(r.id):livres.set(r.id,preparer(r));else if(table=='stock')stock.set(r.id,r);else editeurs.set(r.nom,r.distributeur);signaler()}
@@ -132,5 +154,12 @@ for(const t of['livres','stock','editeurs'])canal.on('postgres_changes',{event:'
 canal.subscribe(s=>{if(s=='SUBSCRIBED'){if(deja){charger();emettre('vans',0)}deja=true}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-etat.quand>120000){etat.quand=Date.now();charger();emettre('vans',0)}});
 
-return{sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,lisible,theme,ico,fermable,trouver,corriger,preparer,$$,rate,signale,pop,haut,vide,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,GENRES,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
+/* Le site lui-même est gardé dans le navigateur (sw.js), pour s'ouvrir sans réseau */
+if('serviceWorker'in navigator&&ici)addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v='+ici).catch(()=>{}));
+const couleurBarre=()=>{let m=$('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}m.content=getComputedStyle(document.body).backgroundColor};couleurBarre();on('theme',couleurBarre);
+if(navigator.onLine===false)setTimeout(reseau,0,true);
+
+/* Page réservée : on attend la vérification avant de demander de se connecter */
+const reserve=p=>attendu?'<p class="attente">Chargement…</p>':vide('cadenas',"Réservé à l'équipe",p,'<button type="button" class="pri" data-a="entrer">Se connecter</button>');
+return{reserve,coffre,get coupe(){return coupe},sb,$,esc,n0,nf,euro,norm,pl,encre,nuance,lisible,theme,ico,fermable,trouver,corriger,preparer,$$,rate,signale,pop,haut,vide,motif,dire,on,emettre,connexion,exiger,tete,livres,stock,editeurs,prive,etat,GENRES,STD,mesures,tout,couv,cents,ht,remise,taux,charger,chargerPrive,recu,get equipe(){return equipe}};
 })();
