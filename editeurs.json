@@ -1,5 +1,21 @@
 [
   {
+    "nom": "A. Michel",
+    "distributeur": null
+  },
+  {
+    "nom": "Actes sud",
+    "distributeur": null
+  },
+  {
+    "nom": "Calmann-Lévy",
+    "distributeur": null
+  },
+  {
+    "nom": "Casterman",
+    "distributeur": null
+  },
+  {
     "nom": "Crunchyroll",
     "distributeur": null
   },
@@ -9,6 +25,18 @@
   },
   {
     "nom": "Delcourt",
+    "distributeur": null
+  },
+  {
+    "nom": "Dupuis",
+    "distributeur": null
+  },
+  {
+    "nom": "Éditions de l'Observatoire",
+    "distributeur": null
+  },
+  {
+    "nom": "Editions de la Loupe",
     "distributeur": null
   },
   {
@@ -24,6 +52,10 @@
     "distributeur": null
   },
   {
+    "nom": "Éditions Ookilus",
+    "distributeur": null
+  },
+  {
     "nom": "Éditions Payot & Rivages",
     "distributeur": null
   },
@@ -32,7 +64,23 @@
     "distributeur": null
   },
   {
+    "nom": "Gallimard jeunesse",
+    "distributeur": null
+  },
+  {
+    "nom": "Gallmeister",
+    "distributeur": null
+  },
+  {
     "nom": "Glénat",
+    "distributeur": null
+  },
+  {
+    "nom": "Hachette collections",
+    "distributeur": null
+  },
+  {
+    "nom": "Hatier",
     "distributeur": null
   },
   {
@@ -60,6 +108,22 @@
     "distributeur": null
   },
   {
+    "nom": "L'oiseau noir",
+    "distributeur": null
+  },
+  {
+    "nom": "Le Grand livre du mois",
+    "distributeur": null
+  },
+  {
+    "nom": "Le Livre de poche",
+    "distributeur": null
+  },
+  {
+    "nom": "Le passager clandestin",
+    "distributeur": null
+  },
+  {
     "nom": "Mana books",
     "distributeur": null
   },
@@ -76,7 +140,19 @@
     "distributeur": null
   },
   {
+    "nom": "Pocket",
+    "distributeur": null
+  },
+  {
+    "nom": "Proche",
+    "distributeur": null
+  },
+  {
     "nom": "Tonkam",
+    "distributeur": null
+  },
+  {
+    "nom": "W. W. Norton",
     "distributeur": null
   }
 ]
