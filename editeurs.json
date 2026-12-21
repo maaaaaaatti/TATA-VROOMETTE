@@ -1,10 +1,30 @@
 [
   {
+    "nom": "10-18",
+    "distributeur": null
+  },
+  {
     "nom": "A. Michel",
     "distributeur": null
   },
   {
     "nom": "Actes sud",
+    "distributeur": null
+  },
+  {
+    "nom": "Albin Michel",
+    "distributeur": null
+  },
+  {
+    "nom": "Albin Michel bande dessinée",
+    "distributeur": null
+  },
+  {
+    "nom": "B. Grasset",
+    "distributeur": null
+  },
+  {
+    "nom": "BoD-Books on demand",
     "distributeur": null
   },
   {
@@ -16,7 +36,15 @@
     "distributeur": null
   },
   {
+    "nom": "Club du Meilleur Livre",
+    "distributeur": null
+  },
+  {
     "nom": "Crunchyroll",
+    "distributeur": null
+  },
+  {
+    "nom": "Dargaud",
     "distributeur": null
   },
   {
@@ -28,7 +56,19 @@
     "distributeur": null
   },
   {
+    "nom": "Denoël",
+    "distributeur": null
+  },
+  {
     "nom": "Dupuis",
+    "distributeur": null
+  },
+  {
+    "nom": "Éditions Alter real",
+    "distributeur": null
+  },
+  {
+    "nom": "Éditions de Fallois",
     "distributeur": null
   },
   {
@@ -41,6 +81,10 @@
   },
   {
     "nom": "Éditions de Noyelles",
+    "distributeur": null
+  },
+  {
+    "nom": "Éditions Divergences",
     "distributeur": null
   },
   {
@@ -57,6 +101,22 @@
   },
   {
     "nom": "Éditions Payot & Rivages",
+    "distributeur": null
+  },
+  {
+    "nom": "Eyrolles",
+    "distributeur": null
+  },
+  {
+    "nom": "F. Massot",
+    "distributeur": null
+  },
+  {
+    "nom": "FL éditions",
+    "distributeur": null
+  },
+  {
+    "nom": "Flammarion",
     "distributeur": null
   },
   {
@@ -84,7 +144,15 @@
     "distributeur": null
   },
   {
+    "nom": "Hauteville",
+    "distributeur": null
+  },
+  {
     "nom": "J'ai lu",
+    "distributeur": null
+  },
+  {
+    "nom": "Julliard",
     "distributeur": null
   },
   {
@@ -108,7 +176,19 @@
     "distributeur": null
   },
   {
+    "nom": "L'Archipel",
+    "distributeur": null
+  },
+  {
+    "nom": "L'Iconoclaste",
+    "distributeur": null
+  },
+  {
     "nom": "L'oiseau noir",
+    "distributeur": null
+  },
+  {
+    "nom": "La Découverte",
     "distributeur": null
   },
   {
@@ -120,11 +200,43 @@
     "distributeur": null
   },
   {
+    "nom": "Le Mot et le reste",
+    "distributeur": null
+  },
+  {
     "nom": "Le passager clandestin",
     "distributeur": null
   },
   {
+    "nom": "Le Tripode",
+    "distributeur": null
+  },
+  {
+    "nom": "Les Arènes",
+    "distributeur": null
+  },
+  {
+    "nom": "Magnard",
+    "distributeur": null
+  },
+  {
     "nom": "Mana books",
+    "distributeur": null
+  },
+  {
+    "nom": "Marabout",
+    "distributeur": null
+  },
+  {
+    "nom": "Michel Lafon",
+    "distributeur": null
+  },
+  {
+    "nom": "Monsieur Toussaint Louverture",
+    "distributeur": null
+  },
+  {
+    "nom": "Odile Jacob",
     "distributeur": null
   },
   {
@@ -136,6 +248,10 @@
     "distributeur": null
   },
   {
+    "nom": "Payot",
+    "distributeur": null
+  },
+  {
     "nom": "Pika éd.",
     "distributeur": null
   },
@@ -144,7 +260,35 @@
     "distributeur": null
   },
   {
+    "nom": "Pocket jeunesse-PKJ",
+    "distributeur": null
+  },
+  {
+    "nom": "Points",
+    "distributeur": null
+  },
+  {
     "nom": "Proche",
+    "distributeur": null
+  },
+  {
+    "nom": "Robert Laffont",
+    "distributeur": null
+  },
+  {
+    "nom": "Rombaldi",
+    "distributeur": null
+  },
+  {
+    "nom": "Rosie & Wolfe",
+    "distributeur": null
+  },
+  {
+    "nom": "Rue Laplace éditions",
+    "distributeur": null
+  },
+  {
+    "nom": "Seuil",
     "distributeur": null
   },
   {
@@ -153,6 +297,10 @@
   },
   {
     "nom": "W. W. Norton",
+    "distributeur": null
+  },
+  {
+    "nom": "XO Editions",
     "distributeur": null
   }
 ]
