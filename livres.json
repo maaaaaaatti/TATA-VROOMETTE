@@ -7460,5 +7460,33 @@
     "couverture": "https://kycqyxdfskqdpygmobbk.supabase.co/storage/v1/object/public/couvertures/9782889730490-1797825314380.jpg",
     "type": "livre",
     "tva": 5.50
+  },
+  {
+    "id": "feff1203-3317-48d9-b610-1e0e2bf0788a",
+    "isbn": "9782021594232",
+    "titre": "LILITH & CIE",
+    "auteurs": "Pénélope Bagieu Chloé Delaume",
+    "editeur": "Seuil",
+    "collection": "Fiction & Cie",
+    "genre": "Reco Clochards",
+    "format": "gf",
+    "hauteur_mm": 240,
+    "largeur_mm": 155,
+    "epaisseur_mm": 12,
+    "poids_g": 268,
+    "mesures_estimees": true,
+    "pages": 169,
+    "parution": "2026",
+    "prix_neuf": 2190,
+    "source": "manuel",
+    "cree_le": "2026-12-26T08:38:01.67313+00:00",
+    "styles": [
+      "Féminisme"
+    ],
+    "ark": null,
+    "retire": false,
+    "couverture": "https://kycqyxdfskqdpygmobbk.supabase.co/storage/v1/object/public/couvertures/1babc2ef-ea16-4173-ae8f-4b326b433ef8-1798274278291.jpg",
+    "type": "livre",
+    "tva": 5.50
   }
 ]

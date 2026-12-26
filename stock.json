@@ -2583,6 +2583,15 @@
     "modifie_le": "2026-12-21T04:40:20.187832+00:00"
   },
   {
+    "id": "fb4fb90f-27d1-4333-b811-1c7836fa3ae8",
+    "livre_id": "feff1203-3317-48d9-b610-1e0e2bf0788a",
+    "lieu": "van",
+    "etat": "neuf",
+    "quantite": 1,
+    "prix_vente": 2190,
+    "modifie_le": "2026-12-26T08:38:01.827436+00:00"
+  },
+  {
     "id": "fc9cb5a0-d88b-4b64-a2d7-9b1bcfd66f91",
     "livre_id": "1a67b0f0-e860-4b11-9f77-160a62ccc4eb",
     "lieu": "van",
